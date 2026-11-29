@@ -54,7 +54,7 @@ export default function OrdersAdmin({ orders, waClicks, initial }: { orders: Ord
             Customers who tapped a “WhatsApp” order button on the website. The order itself is chatted on your WhatsApp, so only the product and time are recorded here.
           </p>
           {waClicks.length ? (
-            <table className="adm-table">
+            <table className="adm-table adm-stack">
               <thead>
                 <tr>
                   <th>Time</th>
@@ -66,8 +66,8 @@ export default function OrdersAdmin({ orders, waClicks, initial }: { orders: Ord
                 {waClicks.map((w) => (
                   <tr key={w.id}>
                     <td>{fmt(w.createdAt)}</td>
-                    <td>{w.productName || "General order (no product chosen)"}</td>
-                    <td>{w.source === "bar" ? "Mobile “Order on WhatsApp” bar" : "Product card"}</td>
+                    <td data-l="Product">{w.productName || "General order (no product chosen)"}</td>
+                    <td data-l="From">{w.source === "bar" ? "Mobile “Order on WhatsApp” bar" : "Product card"}</td>
                   </tr>
                 ))}
               </tbody>

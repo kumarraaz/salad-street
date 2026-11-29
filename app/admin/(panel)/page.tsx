@@ -71,7 +71,7 @@ export default async function Dashboard() {
         <section className="adm-card">
           <h2>Recent orders</h2>
           {s.orders.length ? (
-            <table className="adm-table">
+            <table className="adm-table adm-stack">
               <thead>
                 <tr>
                   <th>Order</th>
@@ -88,12 +88,12 @@ export default async function Dashboard() {
                       <b>{o.id}</b>
                       <small>{fmt(o.createdAt)}</small>
                     </td>
-                    <td>{o.customer.name}</td>
-                    <td>
+                    <td data-l="Customer">{o.customer.name}</td>
+                    <td data-l="Delivery">
                       {o.delivery.date} · {o.delivery.slot}
                     </td>
-                    <td>{inr(o.total)}</td>
-                    <td>
+                    <td data-l="Total">{inr(o.total)}</td>
+                    <td data-l="Status">
                       <span className={`adm-status s-${o.status}`}>{o.status}</span>
                     </td>
                   </tr>

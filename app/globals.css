@@ -1276,6 +1276,12 @@ section.bg-s{background:var(--bg-sage)}
   .mbar-n{min-width:20px;height:20px;padding:0 5px;border-radius:10px;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .fabs,.bot-launch{bottom:80px}
+  /* The bottom bar already has WhatsApp: keep only a small call button so content isn't covered */
+  .fab.wa{display:none}
+  .fabs{right:12px}
+  .fab{width:44px;height:44px}
+  .bot-launch{left:12px;padding:3px}
+  .bot-launch svg{width:40px;height:40px}
   .chat{bottom:146px;max-height:calc(100dvh - 190px)}
   .btt{bottom:150px}
   .toast{bottom:150px}
@@ -1418,3 +1424,17 @@ section.bg-s{background:var(--bg-sage)}
 .pin-check label{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-weight:600;color:#104312;font-size:14px}
 .pin-check label span{display:inline-flex;gap:6px;align-items:center}
 .pin-check input{flex:1;min-width:140px;padding:9px 12px;border:1px solid rgba(75,120,30,.35);border-radius:8px;font:inherit;background:#fff}
+
+/* Hero CTAs on phones: two buttons side by side, the delivery pill on its own line */
+@media (max-width:560px){
+  .hero-ctas{flex-wrap:wrap;gap:10px}
+  .hero-ctas .btn{flex:1 1 calc(50% - 5px);min-width:0;white-space:nowrap}
+  .hero-ctas .hero-city{flex:0 0 auto}
+}
+@media (max-width:340px){
+  .hero-ctas .btn{flex-basis:100%}
+}
+/* Recipe card buttons: never squeeze the labels */
+.rc-actions.two .rc-open{padding:0 10px;gap:6px;white-space:nowrap}
+@media (min-width:901px) and (max-width:1180px){.rc-actions.two{grid-template-columns:1fr}}
+@media (max-width:420px){.rc-actions.two{grid-template-columns:1fr}}

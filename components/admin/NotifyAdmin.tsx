@@ -32,7 +32,7 @@ export default function NotifyAdmin({ list }: { list: NotifyReq[] }) {
       </div>
       <div className="adm-card">
         {rows.length ? (
-          <table className="adm-table">
+          <table className="adm-table adm-stack">
             <thead>
               <tr>
                 <th>Date</th>
@@ -45,16 +45,16 @@ export default function NotifyAdmin({ list }: { list: NotifyReq[] }) {
               {rows.map((n) => (
                 <tr key={n.id} className={n.done ? "is-out" : ""}>
                   <td>{fmt(n.createdAt)}</td>
-                  <td>
+                  <td data-l="Product">
                     <b>{n.productName}</b>
                   </td>
-                  <td>
+                  <td data-l="Customer">
                     {n.name}
                     <small>
                       <a href={`tel:${n.phone}`}>{n.phone}</a>
                     </small>
                   </td>
-                  <td className="r">
+                  <td className="r adm-acts">
                     <a
                       className="adm-btn primary"
                       href={`https://wa.me/${waNumber(n.phone)}?text=${encodeURIComponent(`Hi ${n.name}, good news! ${n.productName} is back in stock at Salad Street. Order here: https://www.saladstreet.in/products`)}`}

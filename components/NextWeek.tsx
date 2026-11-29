@@ -29,7 +29,8 @@ function SoonGrid({ id, eyebrow, title, badge, items, cls }: { id: string; eyebr
                 rel="noopener"
                 aria-label={`Notify me on WhatsApp when ${p.name} is available`}
               >
-                <Icon k="wa" size={17} /> Notify me on WhatsApp
+                <Icon k="wa" size={17} /> <span className="lbl-lg">Notify me on WhatsApp</span>
+                <span className="lbl-sm">Notify me</span>
               </a>
             </article>
           ))}
