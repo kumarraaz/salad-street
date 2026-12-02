@@ -48,7 +48,7 @@ export default function Founders({ cls = "" }: { cls?: string }) {
       <Decor k="leaf" cls="fd-leaf" />
       <div className="wrap">
         <div className="sec-title">
-          <p className="eyebrow-s">The people behind our food</p>
+          <p className="eyebrow-s">{FOUNDERS.length === 1 ? "The person behind our food" : "The people behind our food"}</p>
           <h2 id="fd-t">Meet the Founder</h2>
         </div>
         <div className={`founder-grid${FOUNDERS.length === 1 ? " one" : ""}`}>

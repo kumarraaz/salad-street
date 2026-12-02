@@ -40,6 +40,8 @@ let cacheMtime = 0;
 let queue: Promise<unknown> = Promise.resolve();
 
 const seedSoon = (): SoonProduct[] => COMING_SOON.map((s, i) => ({ ...s, id: `cs${i + 1}` }));
+/** Default photos by name, so seeded items saved earlier without a photo pick up the supplied one. */
+const DEFAULT_SOON_IMG = new Map(COMING_SOON.map((s) => [s.name, s.img]));
 
 async function load(): Promise<Store> {
   const mtime = await fs.stat(FILE).then((s) => s.mtimeMs).catch(() => 0);
@@ -47,7 +49,7 @@ async function load(): Promise<Store> {
   try {
     const raw = JSON.parse(await fs.readFile(FILE, "utf8")) as Partial<Store>;
     /* One-time: a saved store with no Coming Soon items gets the default list; after that the admin's list wins (even if emptied). */
-    const soon = raw.soonSeeded || raw.soon?.length ? (raw.soon ?? []) : seedSoon();
+    const soon = (raw.soonSeeded || raw.soon?.length ? (raw.soon ?? []) : seedSoon()).map((x) => (x.img ? x : { ...x, img: DEFAULT_SOON_IMG.get(x.name) ?? "" }));
     cache = { products: raw.products ?? [], orders: raw.orders ?? [], notify: raw.notify ?? [], soon, waClicks: raw.waClicks ?? [], enquiries: raw.enquiries ?? [], soonSeeded: true };
     cacheMtime = mtime;
   } catch {

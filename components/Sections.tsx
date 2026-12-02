@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/data";
-import { Cta, Icon, Tbc } from "./ui";
+import { Cta, Icon } from "./ui";
 import fs from "node:fs";
 import path from "node:path";
 import { FARM_VIDEO_FALLBACK, SCENE } from "@/lib/media";
@@ -14,7 +14,7 @@ export function FeatureStrip({ cls = "" }: { cls?: string }) {
   const items = [
     { icon: "leaf", t: "Farm Fresh Produce" },
     { icon: "handshake", t: "Direct from Farm to end Customers" },
-    { icon: "heart", t: "Healthy & Nutritious", s: "Made for everyday wellness", tbc: true },
+    { icon: "heart", t: "Healthy & Nutritious" },
     { icon: "basket", t: "Fresh Harvested Ready to eat" },
   ];
   return (
@@ -26,11 +26,6 @@ export function FeatureStrip({ cls = "" }: { cls?: string }) {
               <Icon k={it.icon} size={26} />
             </span>
             <b>{it.t}</b>
-            {it.s ? (
-              <small>
-                <Tbc t={it.s} on={it.tbc} />
-              </small>
-            ) : null}
           </div>
         ))}
       </div>
