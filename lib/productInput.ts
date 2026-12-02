@@ -28,7 +28,7 @@ export function productFromBody(b: Record<string, unknown>, base?: Product): Pro
       return { key: str(v.key, 20) || `v${i + 1}`, weight: str(v.weight, 20), price: price(v.price) ?? 0, ...(vp ? { pack: vp } : {}) };
     })
     .filter((v) => v.weight);
-  const badge = b.badge === "Bestseller" || b.badge === "Chef's pick" ? (b.badge as Product["badge"]) : undefined;
+  const badge = b.badge === "Most Selling" || b.badge === "Bestseller" || b.badge === "Chef's pick" ? (b.badge as Product["badge"]) : undefined;
   const tint = str(b.tint, 7);
   return {
     ...(base || {}),
