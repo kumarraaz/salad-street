@@ -1,8 +1,19 @@
+import fs from "node:fs";
+import path from "node:path";
 import Link from "next/link";
 import { HIGHLIGHTS, type Blog } from "@/lib/data";
 import { ILL } from "@/lib/svg";
 import { Icon, RawSvg } from "./ui";
 import Media from "./Media";
+
+/** Real photo for a highlight once /public/images/highlights/<id>.webp exists (checked at build time); the artwork is shown until then. */
+export function HlArt({ id, ill, alt }: { id: string; ill: string; alt: string }) {
+  const photo = `/images/highlights/${id}.webp`;
+  if (fs.existsSync(path.join(process.cwd(), "public", photo)))
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className="hl-photo" src={photo} alt={alt} width={960} height={560} loading="lazy" decoding="async" />;
+  return <RawSvg html={ILL[ill]} />;
+}
 
 export function HighlightCards() {
   return (
@@ -10,7 +21,7 @@ export function HighlightCards() {
       {HIGHLIGHTS.map((h) => (
         <article className={`hl-card hl-${h.id}`} key={h.id}>
           <div className="hl-ill">
-            <RawSvg html={ILL[h.ill]} />
+            <HlArt id={h.id} ill={h.ill} alt={h.title} />
           </div>
           <div className="hl-meta">
             <span className="ic-circle">

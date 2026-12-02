@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HIGHLIGHTS } from "@/lib/data";
-import { ILL } from "@/lib/svg";
-import { Cta, PageHero, RawSvg } from "@/components/ui";
+import { HlArt } from "@/components/Cards";
+import { Cta, PageHero } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Day Highlights" };
 
@@ -14,7 +14,7 @@ export default function HighlightsPage() {
           {HIGHLIGHTS.map((h) => (
             <article className="hl-row" id={h.id} key={h.id}>
               <div className="hl-ill">
-                <RawSvg html={ILL[h.ill]} />
+                <HlArt id={h.id} ill={h.ill} alt={h.title} />
               </div>
               <div>
                 <h2>{h.title}</h2>

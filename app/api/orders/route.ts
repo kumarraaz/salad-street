@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   }
   if (!lines.length) return bad("Your cart is empty or the items are out of stock.");
   const total = lines.reduce((s, l) => s + l.price * l.q, 0);
-  delivery.charge = deliveryNote(pin, total);
+  delivery.charge = deliveryNote(pin);
 
   const order = await writeStore((s) => {
     const o = {

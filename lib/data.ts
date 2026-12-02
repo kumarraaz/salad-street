@@ -3,11 +3,11 @@
    would show it; nothing is invented.
    ===================================================================== */
 export const CONFIG = {
-  phoneDisplay: "+91 88269 54654",
-  phoneTel: "+918826954654",
+  phoneDisplay: "+91 92113 88363",
+  phoneTel: "+919211388363",
   phone2Display: "+91 98718 77387",
   phone2Tel: "+919871877387",
-  whatsapp: "918826954654", // digits only incl. country code
+  whatsapp: "919211388363", // official order and enquiry number; digits only incl. country code
   upi: "", // UPI ID for online payment, e.g. "saladstreet@okicici"; the UPI option appears at checkout once this is set
   email: "", // e.g. "hello@saladstreet.in"
   address: "", // full postal address
@@ -16,7 +16,7 @@ export const CONFIG = {
   fssai: "", // FSSAI licence number
   city: "Delhi NCR", // city / delivery areas, e.g. "Greater Noida & Noida"
   minOrder: "", // e.g. "₹299"
-  deliveryFee: "free in Gurugram on orders of ₹599+", // e.g. "Free above ₹499"
+  deliveryFee: "", // e.g. "Free above ₹499"
   deliveryDays: "", // e.g. "Mon–Sat"
   payment: "", // e.g. "UPI / Cash on delivery"
   offerCode: "", // e.g. "FRESH10"
@@ -112,17 +112,19 @@ export const SLIDES: Slide[] = [
 export type Highlight = { id: string; title: string; text: string; ill: string; icon: string };
 export const HIGHLIGHTS: Highlight[] = [
   { id: "treat", title: "Treat Yourself", text: "Live salad bar & barbecue, gourmet salads, buffet lunch, beverages and tea.", ill: "bowl", icon: "fork" },
-  { id: "tractor", title: "Tractor Ride", text: "A fun tractor ride for the kids surrounded by green fields.", ill: "tractor", icon: "wheel" },
+  { id: "fun", title: "Fun Activities", text: "Pottery making, make your own healthy bucket and more.", ill: "fun", icon: "sparkle" },
   { id: "tour", title: "Farm Tour & Knowledge Sharing", text: "A guided farm walk to discover how food is grown and cared for.", ill: "farm", icon: "map" },
   { id: "sow", title: "Sow & Grow", text: "Kids sow a seed in a planter and take it home to grow.", ill: "sow", icon: "sprout" },
 ];
 
-/* Bios from the approved design. bioFull / img stay empty until the client supplies them (then shown). */
+/* Founder: the story is added by the client later (bio / bioFull / img stay empty until then).
+   Team: add { id, name, role, img } entries once the team photos and names are supplied; the "Meet the Team" section appears then. */
 export type Founder = { id: string; name: string; bio: string; bioFull: string; img: string };
 export const FOUNDERS: Founder[] = [
-  { id: "mamata", name: "Mamata", bio: "Mamata drives our vision of fresh, healthy and sustainable food for every home.", bioFull: "", img: "" },
-  { id: "bhardwaj", name: "Bhardwaj", bio: "Bhardwaj looks after product development, quality and community initiatives.", bioFull: "", img: "" },
+  { id: "shankey-kaushik", name: "Shankey Kaushik", bio: "Her story is coming soon.", bioFull: "", img: "" },
 ];
+export type TeamMember = { id: string; name: string; role?: string; img: string };
+export const TEAM: TeamMember[] = [];
 
 export type Why = { id: string; tab: string; icon: string; title: string; text: string; tbc?: boolean; img: string };
 export const WHY: Why[] = [
@@ -177,7 +179,7 @@ export const per100 = (price?: number | null, weight?: string) => {
 
 /** WhatsApp order link for one product pack. */
 export const waOrderLink = (name: string, weight?: string, price?: number | null) =>
-  `https://wa.me/918826954654?text=${encodeURIComponent(`Hi, I want ${name}${weight ? " " + weight : ""}${price != null ? " ₹" + price : ""}`)}`;
+  `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`Hi, I want ${name}${weight ? " " + weight : ""}${price != null ? " ₹" + price : ""}`)}`;
 
 /** Tell the admin a WhatsApp order button was tapped (fire-and-forget; never blocks the link). */
 export const logWaClick = (source: "card" | "bar", productId = "", weight = "") => {
@@ -215,15 +217,18 @@ export const productsInCategory = (id: string, list: Product[] = PRODUCTS) => li
 /** In stock unless explicitly switched off in the admin. */
 export const inStock = (p: Product) => p.inStock !== false;
 
-/* ============================ AVAILABLE NEXT WEEK ====================
-   Product ids (from PRODUCTS) available next week, as confirmed by the client. Empty = section hidden. */
-export const NEXT_WEEK: string[] = ["rocket-leaves", "italian-basil", "lettuce-mix", "baby-spinach", "salad-leaves-mix", "mint", "microgreens"];
-
 /* ============================ COMING SOON ===========================
    New products not on sale yet. Fill only with confirmed items; empty = section hidden.
-   Example: { name: "Red Amaranth", weight: "100 g", img: "/images/packs/red-amaranth.webp" } */
+   Example: { name: "Red Amaranth", weight: "100 g", img: "/images/packs/red-amaranth.webp" }
+   img stays "" until a photo is uploaded in the admin (Coming Soon page); a leaf tile is shown meanwhile. */
 export type SoonItem = { name: string; weight?: string; img: string; tint?: string };
-export const COMING_SOON: SoonItem[] = [];
+export const COMING_SOON: SoonItem[] = [
+  { name: "Bell Pepper", img: "" },
+  { name: "Zucchini", img: "" },
+  { name: "Cherry Tomatoes", img: "" },
+  { name: "Cabbage", img: "" },
+  { name: "Methi", img: "" },
+];
 
 /* ============================ DELIVERY CALENDAR =====================
    Dates customers cannot reserve at checkout (holidays, farm closures), as "YYYY-MM-DD".

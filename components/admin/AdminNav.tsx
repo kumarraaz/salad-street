@@ -10,9 +10,10 @@ const ITEMS = [
   { href: "/admin/coming-soon", label: "Coming Soon", icon: "sprout", count: "soon" },
   { href: "/admin/orders", label: "Orders", icon: "cart", count: "orders" },
   { href: "/admin/notify", label: "Notify requests", icon: "bell", count: "notify" },
+  { href: "/admin/enquiries", label: "Enquiries", icon: "mail", count: "enquiries" },
 ] as const;
 
-export default function AdminNav({ counts }: { counts: { orders: number; notify: number; soon: number } }) {
+export default function AdminNav({ counts }: { counts: { orders: number; notify: number; soon: number; enquiries: number } }) {
   const path = usePathname();
   return (
     <nav aria-label="Admin">

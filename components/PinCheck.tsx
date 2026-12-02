@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { FREE_DELIVERY_MIN, checkPin, type PinResult } from "@/lib/delivery";
-import { inr } from "@/lib/data";
+import { checkPin, type PinResult } from "@/lib/delivery";
 import { Icon } from "./ui";
 
-/** Message for a pin code result. `total` is the cart value (for the Gurugram free-delivery line). */
-export function PinMsg({ r, total }: { r: PinResult; total?: number }) {
+/** Message for a pin code result. */
+export function PinMsg({ r }: { r: PinResult }) {
   if (r.status === "empty") return null;
   if (r.status === "invalid") return <p className="pin-msg">Enter a 6-digit pin code.</p>;
   if (r.status === "no")
@@ -15,17 +14,9 @@ export function PinMsg({ r, total }: { r: PinResult; total?: number }) {
         <Icon k="x" size={15} /> Not deliverable to this pin code. We deliver only in Delhi NCR right now.
       </p>
     );
-  const short = total != null && total < FREE_DELIVERY_MIN ? FREE_DELIVERY_MIN - total : 0;
   return (
     <p className="pin-msg ok" role="status">
-      <Icon k="check" size={15} /> We deliver to {r.area}.{" "}
-      {r.free
-        ? total == null
-          ? `Free delivery on orders of ${inr(FREE_DELIVERY_MIN)} or more.`
-          : short
-            ? `Add ${inr(short)} more for free delivery.`
-            : "Your delivery is FREE."
-        : "Delivery charge is confirmed on WhatsApp."}
+      <Icon k="check" size={15} /> We deliver to {r.area}. Delivery charge is confirmed on WhatsApp.
     </p>
   );
 }

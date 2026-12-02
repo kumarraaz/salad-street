@@ -23,6 +23,11 @@ function Marquee() {
           {CONFIG.offerTerms} with code <b>{CONFIG.offerCode}</b> &nbsp;|&nbsp;{" "}
         </>
       ) : null}
+      {CONFIG.city ? (
+        <>
+          Delivering in {CONFIG.city} &nbsp;|&nbsp;{" "}
+        </>
+      ) : null}
       Fresh · Healthy · Ready to Eat &nbsp;|&nbsp; Shop Fresh, Eat Better. &nbsp;|&nbsp; Discover Your Favourites ★
     </>
   );

@@ -107,11 +107,6 @@ export default function Hero() {
                   <div className="hero-ctas">
                     <Cta label="Shop Now" href="/products" solid />
                     <Cta label="Visit Our Farm" href="/highlights" />
-                    {CONFIG.city ? (
-                      <span className="hero-city">
-                        <Icon k="pin" size={15} /> Delivering in {CONFIG.city}
-                      </span>
-                    ) : null}
                   </div>
                 </div>
               </div>

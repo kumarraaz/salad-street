@@ -42,8 +42,8 @@ export function EnquiryForm({ pfx }: { pfx: string }) {
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setLoading(true);
     try {
-      if (!CONFIG.formEndpoint) throw new Error("CONFIG.formEndpoint is empty — form is not connected to a backend yet.");
-      const res = await fetch(CONFIG.formEndpoint, {
+      /* Saved on the server first (shown in the admin "Enquiries" page), so no enquiry is lost. */
+      const res = await fetch(CONFIG.formEndpoint || "/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ ...data, source: location.href }),
@@ -52,7 +52,25 @@ export function EnquiryForm({ pfx }: { pfx: string }) {
       form.reset();
       setInvalid({});
       setErrors({});
-      setStatus({ cls: "ok", body: `Thanks, ${data.name.split(" ")[0]}. Your enquiry has been sent. We'll get back to you soon.` });
+      const wa = waLink(enquiryText(data));
+      setStatus({
+        cls: "ok",
+        body: (
+          <>
+            Thanks, {data.name.split(" ")[0]}. Your enquiry has been sent. We&apos;ll get back to you soon.
+            {wa ? (
+              <>
+                {" "}
+                For a quicker reply,{" "}
+                <a href={wa} target="_blank" rel="noopener">
+                  message us on WhatsApp
+                </a>
+                .
+              </>
+            ) : null}
+          </>
+        ),
+      });
     } catch (err) {
       console.warn("[Salad Street] Enquiry not sent:", (err as Error).message);
       setStatus({
@@ -156,7 +174,7 @@ export function QueryBlock() {
           <Cta label="Contact Us" href="/contact" />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="query-bowl" src="/images/query/salad-bowl.png" alt="" aria-hidden="true" width={535} height={443} loading="lazy" decoding="async" />
+        <img className="query-bowl" src="/images/query/farm-fresh-basket.webp" alt="" aria-hidden="true" width={720} height={634} loading="lazy" decoding="async" />
       </div>
       <div className="query-in">
         <EnquiryForm pfx="q" />

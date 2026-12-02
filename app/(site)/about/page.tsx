@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CtaRow, PageHero } from "@/components/ui";
-import Founders from "@/components/Founders";
+import Founders, { Team } from "@/components/Founders";
 import WhyBlock from "@/components/WhyBlock";
 import { FarmStory } from "@/components/Sections";
 import { VisionMissionFull } from "@/components/VisionMission";
@@ -14,6 +14,7 @@ export default function AboutPage() {
       <FarmStory />
       <VisionMissionFull />
       <Founders />
+      <Team />
       <section style={{ marginTop: 0 }}>
         <WhyBlock extraCls="why-standalone" />
       </section>

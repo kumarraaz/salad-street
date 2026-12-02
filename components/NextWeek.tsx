@@ -1,8 +1,8 @@
-import { NEXT_WEEK, type Product, type SoonItem } from "@/lib/data";
+import { waLink, type SoonItem } from "@/lib/data";
 import { Icon, SecTitle } from "./ui";
 
-/* "Available Next Week" and "Coming Soon Products": same card style as the products,
-   a small badge and a "Notify me on WhatsApp" button, no Add to Cart. Each section hides when its list is empty. */
+/* "Coming Soon Products": same card style as the products, a small badge and a
+   "Notify me on WhatsApp" button (to the official number), no Add to Cart. */
 
 function SoonGrid({ id, eyebrow, title, badge, items, cls }: { id: string; eyebrow: string; title: string; badge: string; items: SoonItem[]; cls: string }) {
   if (!items.length) return null;
@@ -14,8 +14,14 @@ function SoonGrid({ id, eyebrow, title, badge, items, cls }: { id: string; eyebr
           {items.map((p) => (
             <article className="pk-card nw-card" key={p.name}>
               <div className="pk-img" style={p.tint ? ({ "--tint": p.tint } as React.CSSProperties) : undefined}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="pk-photo" src={p.img} alt={`${p.name}${p.weight ? ` ${p.weight}` : ""} pack from Salad Street Farms`} width={900} height={720} loading="lazy" decoding="async" />
+                {p.img ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="pk-photo" src={p.img} alt={`${p.name}${p.weight ? ` ${p.weight}` : ""} from Salad Street Farms`} width={900} height={720} loading="lazy" decoding="async" />
+                ) : (
+                  <span className="pk-ph" aria-hidden="true">
+                    <Icon k="leaf" size={56} />
+                  </span>
+                )}
                 <span className="pbadge">{badge}</span>
               </div>
               <div className="pk-body">
@@ -24,7 +30,7 @@ function SoonGrid({ id, eyebrow, title, badge, items, cls }: { id: string; eyebr
               </div>
               <a
                 className="btn-wa nw-notify"
-                href={`https://wa.me/918826954654?text=${encodeURIComponent(`Notify me when ${p.name} is available`)}`}
+                href={waLink(`Notify me when ${p.name} is available`)}
                 target="_blank"
                 rel="noopener"
                 aria-label={`Notify me on WhatsApp when ${p.name} is available`}
@@ -40,15 +46,6 @@ function SoonGrid({ id, eyebrow, title, badge, items, cls }: { id: string; eyebr
   );
 }
 
-/** Next-week items come from existing products (ids in NEXT_WEEK). */
-export const nextWeekItems = (products: Product[]): SoonItem[] => NEXT_WEEK.map((id) => products.find((p) => p.id === id))
-  .filter((p): p is NonNullable<typeof p> => !!p)
-  .map((p) => ({ name: p.name, weight: p.weight, img: p.pack || p.img, tint: p.tint }));
-
-export default function NextWeek({ cls = "", items }: { cls?: string; items: SoonItem[] }) {
-  return <SoonGrid id="nw-t" eyebrow="Fresh Harvest Ahead" title="Available Next Week" badge="Next Week" items={items} cls={cls} />;
-}
-
 /** Coming Soon products are managed in the admin (Coming Soon page). */
 export function ComingSoon({ cls = "", items }: { cls?: string; items: SoonItem[] }) {
   const COMING_SOON = items;
@@ -59,7 +56,7 @@ export function ComingSoon({ cls = "", items }: { cls?: string; items: SoonItem[
         <div className="wrap cs-empty">
           <SecTitle id="cs-t" eyebrow="New on the Farm" title="Coming Soon Products" />
           <p>New farm-fresh products are on their way. Be the first to know when they arrive.</p>
-          <a className="btn btn-solid" href={`https://wa.me/918826954654?text=${encodeURIComponent("Notify me about new Salad Street products")}`} target="_blank" rel="noopener">
+          <a className="btn btn-solid" href={waLink("Notify me about new Salad Street products")} target="_blank" rel="noopener">
             <Icon k="wa" size={18} /> Notify me on WhatsApp
           </a>
         </div>
