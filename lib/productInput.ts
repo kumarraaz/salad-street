@@ -44,6 +44,7 @@ export function productFromBody(b: Record<string, unknown>, base?: Product): Pro
     note: str(b.note, 160),
     inStock: b.inStock !== false,
     badge,
+    dressing: b.dressing === true,
     tint: /^#[0-9a-fA-F]{6}$/.test(tint) ? tint : base?.tint,
     variants: variants.length ? variants : undefined,
   };

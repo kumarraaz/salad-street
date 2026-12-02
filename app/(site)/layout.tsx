@@ -7,7 +7,7 @@ import { SvgSprite } from "@/components/ui";
 import Motion from "@/components/Motion";
 import MobileBar from "@/components/MobileBar";
 import { CONFIG } from "@/lib/data";
-import { getProducts } from "@/lib/store";
+import { getDressings, getProducts } from "@/lib/store";
 
 /* Products are edited in the admin, so the public site reads them on every request. */
 export const dynamic = "force-dynamic";
@@ -45,9 +45,9 @@ function Marquee() {
 
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const products = await getProducts();
+  const [products, dressings] = await Promise.all([getProducts(), getDressings()]);
   return (
-    <Providers products={products}>
+    <Providers products={products} dressings={dressings}>
       <SvgSprite />
       <a className="skip" href="#app" id="skipLink">
         Skip to content

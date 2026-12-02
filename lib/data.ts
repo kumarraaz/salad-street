@@ -64,11 +64,15 @@ export type Product = {
   tint?: string;
   /** false = out of stock: card shows "Out of Stock" and a Notify button instead of Add to Cart. */
   inStock?: boolean;
+  /** true = the cart offers the "Add Extra Dressing" choice for this product (dressings are managed in the admin). */
+  dressing?: boolean;
   /** Card badge, only when the client confirms it. */
   badge?: "Most Selling" | "Bestseller" | "Chef's pick";
   /** Extra pack sizes. The product's own weight/price is the default pack. */
   variants?: Variant[];
 };
+/** An optional add-on sold with a product (e.g. a salad dressing), priced per box. */
+export type Dressing = { id: string; name: string; price: number };
 export type Variant = { key: string; weight: string; price: number; pack?: string };
 const TINT: Record<string, string> = {
   "rocket-leaves": "#E3EFD9", "italian-basil": "#E8F5DC", "lettuce-mix": "#EEF6E2", "baby-spinach": "#E1EDDA",
@@ -80,7 +84,7 @@ export const PRODUCTS: Product[] = (<Product[]>[
   { id: "italian-basil", name: "Italian Basil", hi: "", weight: "100 g", price: 140, cat: "herbs", home: true, img: "/images/leafy/italian-basil.png", note: "Sweet, aromatic herb", pack: "/images/packs/italian-basil.webp" },
   { id: "lettuce-mix", name: "Lettuce Mix", hi: "", weight: "200 g", price: 299, cat: "salad-greens", home: true, img: "/images/leafy/lettuce-mix.png", note: "Soft and crunchy lettuces", pack: "/images/packs/lettuce-mix.webp" },
   { id: "baby-spinach", name: "Baby Spinach", hi: "", weight: "200 g", price: 200, cat: "salad-greens", home: true, img: "/images/leafy/baby-spinach.png", note: "Tender, mild leaves", pack: "/images/packs/baby-spinach.webp" },
-  { id: "salad-leaves-mix", name: "Salad Leaves Mix", hi: "", weight: "150 g", price: 200, cat: "salad-greens", home: true, img: "/images/leafy/salad-leaves-mix.png", note: "Red and green salad leaves", pack: "/images/packs/salad-leaves-mix-150g.webp", badge: "Most Selling", variants: [{ key: "200g", weight: "200 g", price: 299, pack: "/images/packs/salad-leaves-mix-200g.webp" }] },
+  { id: "salad-leaves-mix", name: "Salad Leaves Mix", hi: "", weight: "150 g", price: 200, cat: "salad-greens", home: true, img: "/images/leafy/salad-leaves-mix.png", note: "Red and green salad leaves", pack: "/images/packs/salad-leaves-mix-150g.webp", badge: "Most Selling", dressing: true, variants: [{ key: "200g", weight: "200 g", price: 299, pack: "/images/packs/salad-leaves-mix-200g.webp" }] },
   { id: "mint", name: "Mint", hi: "", weight: "100 g", price: 70, cat: "herbs", home: true, img: "/images/leafy/mint.png", note: "Cool, fresh aroma", pack: "/images/packs/mint.webp" },
   { id: "microgreens", name: "Microgreens", hi: "", weight: "50 g", price: 150, cat: "microgreens", home: true, img: "/images/leafy/microgreens.png", note: "Tiny, tender shoots", pack: "/images/packs/microgreens.webp" },
 ]).map((p) => ({ ...p, tint: p.tint ?? TINT[p.id] }));
@@ -196,9 +200,16 @@ export const waLink = (text = "") =>
 export const enquiryText = (d: Record<string, string>) =>
   `Hello Salad Street,\nName: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nRequirement: ${d.type}\n${d.message}`;
 
-export const orderText = (lines: { p: Product; q: number }[], total: number) =>
+/** Price of one unit including the chosen extras (dressings). */
+export const unitPrice = (p: Product, extras: Dressing[] = []) => (p.price == null ? null : p.price + extras.reduce((t, e) => t + e.price, 0));
+
+export const orderText = (lines: { p: Product; q: number; extras?: Dressing[] }[], total: number) =>
   `Hello Salad Street, I'd like to order:\n${lines
-    .map(({ p, q }) => `• ${withWeight(p)} × ${q} = ${priceText(p, q)}`)
+    .map(({ p, q, extras }) => {
+      const u = unitPrice(p, extras);
+      const ex = extras?.length ? `\n   + Extra dressing: ${extras.map((e) => `${e.name} (₹${e.price})`).join(", ")}` : "";
+      return `• ${withWeight(p)} × ${q} = ${u == null ? "Price on request" : inr(u * q)}${ex}`;
+    })
     .join("\n")}\n${
     lines.some((l) => l.p.price == null) ? `Subtotal of priced items: ${inr(total)} (other prices on request)` : `Subtotal: ${inr(total)}`
   }`;

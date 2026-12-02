@@ -81,6 +81,7 @@ function ProductForm({ p, cats, onDone }: { p: Product | null; cats: Cat[]; onDo
       note: d.note,
       badge: d.badge,
       inStock: d.inStock === "on",
+      dressing: d.dressing === "on",
       pack,
       img: leaf || pack,
       variants: variants.filter((v) => v.weight.trim()).map((v) => ({ key: v.key, weight: v.weight, price: v.price, pack: keep[v.key] })),
@@ -143,6 +144,9 @@ function ProductForm({ p, cats, onDone }: { p: Product | null; cats: Cat[]; onDo
         </label>
         <label className="adm-check">
           <input name="inStock" type="checkbox" defaultChecked={p ? p.inStock !== false : true} /> In stock
+        </label>
+        <label className="adm-check">
+          <input name="dressing" type="checkbox" defaultChecked={!!p?.dressing} /> Offer “Add Extra Dressing” in the cart
         </label>
       </div>
 

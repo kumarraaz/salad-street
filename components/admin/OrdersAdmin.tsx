@@ -138,8 +138,9 @@ export default function OrdersAdmin({ orders, waClicks, initial }: { orders: Ord
                       <li key={i}>
                         <span>
                           {l.name} {l.weight ? `(${l.weight})` : ""} × {l.q}
+                          {l.extras?.length ? <small> + Extra dressing: {l.extras.map((e) => `${e.name} (₹${e.price})`).join(", ")}</small> : null}
                         </span>
-                        <span>{inr(l.price * l.q)}</span>
+                        <span>{inr((l.price + (l.extras || []).reduce((t, e) => t + e.price, 0)) * l.q)}</span>
                       </li>
                     ))}
                     <li className="t">

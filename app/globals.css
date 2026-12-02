@@ -1454,3 +1454,13 @@ section.bg-s{background:var(--bg-sage)}
 
 /* Longer badges (e.g. "Most Selling") must not touch the heart on very small phones */
 @media (max-width:360px){.pbadge{left:6px;top:6px;padding:3px 6px;font-size:9.5px;letter-spacing:-.01em}}
+
+/* Cart: optional extra dressing under a line */
+.ci-extras{margin:10px 0 0;padding:10px 12px;border:1px solid #DCE3D8;border-radius:12px;background:#FBFCF9;display:grid;gap:8px;min-width:0}
+.ci-extras-t{margin:0;font-size:13px;font-weight:700;color:#104312;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.ci-extras-t small{font-weight:500;color:#5E6B57;font-size:12px}
+.cart-item:has(.ci-extras){align-items:start}
+.ci-extras label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px;color:#3A4234;cursor:pointer;min-height:36px}
+.ci-extras input{width:20px;height:20px;accent-color:#3A7D1E;margin:0}
+.ci-extras b{font-size:13px;color:#104312;white-space:nowrap}
+.ci-extra-sum{display:block;color:#5E6B57;font-size:12px}

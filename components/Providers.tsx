@@ -2,16 +2,21 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { cartProduct, inStock, type Product } from "@/lib/data";
+import { cartProduct, inStock, unitPrice, type Dressing, type Product } from "@/lib/data";
 
 type ToastAction = { label: string; run: () => void };
 type ToastState = { text: string; action?: ToastAction; show: boolean };
-type CartLine = { p: Product; q: number };
+/** extras = the dressings chosen for this line; lineTotal includes them. */
+type CartLine = { p: Product; q: number; extras: Dressing[]; lineTotal: number | null };
 
 type Ctx = {
   /** Live product list (from the admin-managed store). */
   products: Product[];
   items: Record<string, number>;
+  /** Dressings offered by the shop (admin-managed). */
+  dressings: Dressing[];
+  /** Choose / un-choose a dressing for a cart line. */
+  toggleExtra: (lineId: string, dressingId: string) => void;
   lines: CartLine[];
   count: number;
   total: number;
@@ -34,9 +39,10 @@ export const useApp = () => {
   return c;
 };
 
-export default function Providers({ children, products }: { children: ReactNode; products: Product[] }) {
+export default function Providers({ children, products, dressings }: { children: ReactNode; products: Product[]; dressings: Dressing[] }) {
   const router = useRouter();
   const [items, setItems] = useState<Record<string, number>>({});
+  const [extras, setExtras] = useState<Record<string, string[]>>({});
   const [wish, setWish] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [toastState, setToastState] = useState<ToastState>({ text: "", show: false });
@@ -47,6 +53,7 @@ export default function Providers({ children, products }: { children: ReactNode;
   useEffect(() => {
     try {
       setItems(JSON.parse(localStorage.getItem("ss-cart") || "{}"));
+      setExtras(JSON.parse(localStorage.getItem("ss-extras") || "{}"));
       setWish(JSON.parse(localStorage.getItem("ss-wish") || "[]"));
     } catch {
       /* ignore */
@@ -69,12 +76,39 @@ export default function Providers({ children, products }: { children: ReactNode;
     });
   }, []);
 
+  const persistExtras = (next: Record<string, string[]>) => {
+    try {
+      localStorage.setItem("ss-extras", JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+
   const set = useCallback((id: string, q: number) => {
     setItems((cur) => {
       const next = { ...cur };
       if (q <= 0) delete next[id];
       else next[id] = q;
       persist(next);
+      return next;
+    });
+    // A removed line forgets its dressings.
+    if (q <= 0)
+      setExtras((cur) => {
+        if (!(id in cur)) return cur;
+        const next = { ...cur };
+        delete next[id];
+        persistExtras(next);
+        return next;
+      });
+  }, []);
+
+  const toggleExtra = useCallback((lineId: string, dressingId: string) => {
+    setExtras((cur) => {
+      const has = (cur[lineId] || []).includes(dressingId);
+      const list = has ? (cur[lineId] || []).filter((x) => x !== dressingId) : [...(cur[lineId] || []), dressingId];
+      const next = { ...cur, [lineId]: list };
+      persistExtras(next);
       return next;
     });
   }, []);
@@ -100,11 +134,17 @@ export default function Providers({ children, products }: { children: ReactNode;
       Object.entries(items)
         .map(([id, q]) => ({ p: cartProduct(id, products) as Product, q }))
         // Products switched to "out of stock" in the admin drop out of the cart.
-        .filter((l) => l.p && inStock(l.p)),
-    [items, products],
+        .filter((l) => l.p && inStock(l.p))
+        .map(({ p, q }) => {
+          // Only dressings that still exist, and only for products that offer them.
+          const ex = p.dressing ? (extras[p.id] || []).map((d) => dressings.find((x) => x.id === d)).filter((d): d is Dressing => !!d) : [];
+          const u = unitPrice(p, ex);
+          return { p, q, extras: ex, lineTotal: u == null ? null : u * q };
+        }),
+    [items, products, extras, dressings],
   );
   const count = useMemo(() => lines.reduce((s, l) => s + l.q, 0), [lines]);
-  const total = useMemo(() => lines.reduce((s, l) => s + l.q * (l.p.price ?? 0), 0), [lines]);
+  const total = useMemo(() => lines.reduce((s, l) => s + (l.lineTotal ?? 0), 0), [lines]);
 
   const openCart = useCallback(() => {
     lastFocus.current = document.activeElement as HTMLElement | null;
@@ -173,6 +213,8 @@ export default function Providers({ children, products }: { children: ReactNode;
     lines,
     count,
     total,
+    dressings,
+    toggleExtra,
     add,
     set,
     wish,
