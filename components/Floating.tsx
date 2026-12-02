@@ -66,10 +66,10 @@ export default function Floating() {
           <Link href="/products">See all products</Link> or <Link href="/categories">browse categories</Link>.
         </>
       );
-    if (has("highlight", "farm", "tractor", "tour", "sow", "grow", "visit", "kid", "family"))
+    if (has("highlight", "farm", "activit", "pottery", "tour", "sow", "grow", "visit", "kid", "family"))
       return (
         <>
-          A day at the farm includes a salad bar, tractor rides, a guided farm tour and Sow &amp; Grow for kids.{" "}
+          A day at the farm includes a salad bar, fun activities like pottery making and making your own healthy bucket, a guided farm tour and Sow &amp; Grow for kids.{" "}
           <Link href="/highlights">Explore Day Highlights</Link>
         </>
       );
@@ -83,7 +83,7 @@ export default function Floating() {
     if (has("deliver", "delivery", "area", "pin", "location", "ship"))
       return (
         <>
-          We deliver only in Delhi NCR right now (Delhi, Gurugram, Noida, Greater Noida, Ghaziabad, Faridabad). Delivery is free in Gurugram on orders of ₹599 or more. Enter your pin code at checkout to check. Questions? Use the <Link href="/contact">enquiry form</Link>.
+          We deliver only in Delhi NCR right now (Delhi, Gurugram, Noida, Greater Noida, Ghaziabad, Faridabad). Enter your pin code at checkout to check. Questions? Use the <Link href="/contact">enquiry form</Link>.
         </>
       );
     if (has("contact", "call", "phone", "whatsapp", "email", "address", "talk")) {
@@ -95,10 +95,10 @@ export default function Floating() {
         </>
       );
     }
-    if (has("founder", "mamata", "bhardwaj", "about", "story", "who"))
+    if (has("founder", "shankey", "kaushik", "about", "story", "who"))
       return (
         <>
-          Salad Street is led by Mamata and Bhardwaj. <Link href="/about">Meet our founders</Link>
+          Salad Street was founded by Shankey Kaushik. <Link href="/about">Meet the founder</Link>
         </>
       );
     if (has("preserv", "fresh", "healthy", "faq", "question"))

@@ -1,34 +1,32 @@
 import Link from "next/link";
 import { Decor, Icon, SecTitle } from "./ui";
 
-/* Text supplied by Salad Street ("VISION MISSION" document). Keep wording precise:
-   no absolute claims beyond what the client has written. */
+/* Text supplied by Salad Street ("VISION MISSION" Word document). Keep wording exactly as written there. */
 
 export const VISION = {
   title: "Making Healthy Living a Part of Every Home.",
-  text: "At Salad Street Farms, our vision is to create a healthier future by making fresh, clean farm produce by chemical-free growing practices and testing wherever applicable accessible to everyone.",
+  text: "At Salad Street Farms, our vision is to create a healthier future by making fresh, clean and residue-free food and vegetables accessible to everyone.",
   more: [
     "In today's fast-paced world, finding fresh and trustworthy food has become increasingly challenging. We believe that eating healthy should not be a luxury; it should be an everyday choice that everyone can afford.",
-    "We envision a world where every family has access to fresh, nutritious and responsibly grown food, making healthy eating a simple and natural part of everyday life.",
+    "We envision a world where every family has access to fresh, nutritious and responsibly grown vegetables, making healthy eating a simple and natural part of everyday life.",
     "Our dream is to bring more people into the journey of healthy living, one fresh harvest and one healthy meal at a time.",
   ],
 };
 
 export const MISSION = {
   title: "From Our Farm to Your Table – Freshness You Can Trust.",
-  text: "Our mission is to make fresh, residue-free farm produce, by chemical-free growing practices and testing wherever applicable, available to households at affordable prices without compromising on quality and freshness.",
+  text: "Our mission is to make fresh, residue-free vegetables available to households at affordable prices without compromising on quality and freshness.",
   more: [
-    "Starting with our first hydroponic farm in Greater Noida, Salad Street Farms is on a mission to grow fresh, crisp produce through chemical-free growing practices, testing wherever applicable, and innovative, sustainable farming.",
-    "We are also looking forward to expanding our farming practices to include traditional farming alongside hydroponics. This will allow us to bring you a wider range of fresh, nutritious, and responsibly grown produce while staying true to our commitment to quality and healthier living.",
+    "Based in Greater Noida, Salad Street Farms is committed to growing fresh and crisp responsibly grown vegetables using modern hydroponic farming techniques.",
   ],
 };
 
 export const PILLARS = [
   { icon: "truck", title: "Farm-to-Home Freshness", text: "Harvesting fresh greens and delivering them directly to your doorstep." },
-  { icon: "basket", title: "No Middlemen", text: "Connecting our farm directly with consumers to maintain freshness and offer better value." },
+  { icon: "basket", title: "No Middlemen", text: "Connecting our farm directly with end consumers to maintain freshness and offer better value." },
   { icon: "leaf", title: "No Cold Storage", text: "Focusing on fresh harvesting and direct delivery instead of long-term warehouse storage." },
   { icon: "heart", title: "Affordable Healthy Eating", text: "Making premium-quality salad greens accessible at budget-friendly prices." },
-  { icon: "drop", title: "Responsible Farming", text: "Using hydroponic growing methods that can significantly reduce water consumption compared with conventional farming." },
+  { icon: "drop", title: "Sustainable Farming", text: "Using hydroponic growing methods that can significantly reduce water consumption compared with conventional farming." },
   { icon: "users", title: "Building Healthy Communities", text: "Encouraging families, children and individuals to adopt healthier eating habits through everyday nutrition." },
 ];
 
@@ -48,7 +46,7 @@ export const PROMISES = [
 export const BRAND_PILLARS = [
   { title: "Trust", text: "Know where your food comes from" },
   { title: "Freshness", text: "Harvested fresh, delivered directly" },
-  { title: "Health", text: "Clean and responsibly grown greens" },
+  { title: "Health", text: "Clean and responsibly grown food and vegetables" },
   { title: "Affordability", text: "Healthy food for every household" },
   { title: "Sustainability", text: "Smarter farming with responsible water use" },
 ];
@@ -104,7 +102,7 @@ export default function VisionMission({ cls = "bg-w" }: { cls?: string }) {
       <Decor k="leaf" cls="corner-tl" />
       <Decor k="carrot" cls="vm-carrot" />
       <div className="wrap">
-        <SecTitle id="vm-t" eyebrow="Why We Grow" title="Our Vision & Mission" />
+        <SecTitle id="vm-t" title="Our Vision & Mission" />
         <VmCards />
         <Pillars />
         <p className="vm-tag">At Salad Street Farms, we are not just growing greens; we are growing a healthier tomorrow.</p>
@@ -125,7 +123,7 @@ export function VisionMissionFull() {
       <section className="sec deco-sec vm-sec bg-c" id="vision-mission" aria-labelledby="vmf-t">
         <Decor k="leaf" cls="corner-tr" />
         <div className="wrap">
-          <SecTitle id="vmf-t" eyebrow="Why We Grow" title="Our Vision & Mission" />
+          <SecTitle id="vmf-t" title="Our Vision & Mission" />
           <VmCards full />
           <Pillars />
           <p className="vm-lead">Our mission goes beyond growing and selling greens. We want to build a community that understands the importance of clean food and chooses a healthier lifestyle.</p>

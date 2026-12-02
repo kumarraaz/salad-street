@@ -123,7 +123,7 @@ function PackCard({ p }: { p: Product }) {
 
 /** Delivery facts strip: only the values the client has confirmed in CONFIG; nothing renders if none are set. */
 export function DeliveryStrip() {
-  const items = [CONFIG.city, CONFIG.minOrder && `Min. order ${CONFIG.minOrder}`, CONFIG.deliveryFee && `Delivery ${CONFIG.deliveryFee}`, CONFIG.deliveryDays, CONFIG.payment].filter(Boolean);
+  const items = [CONFIG.minOrder && `Min. order ${CONFIG.minOrder}`, CONFIG.deliveryFee && `Delivery ${CONFIG.deliveryFee}`, CONFIG.deliveryDays, CONFIG.payment].filter(Boolean);
   return items.length ? <p className="dstrip">{items.join(" · ")}</p> : null;
 }
 

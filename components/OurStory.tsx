@@ -3,7 +3,7 @@ import { Icon, SecTitle } from "./ui";
 import { FarmProcess } from "./Sections";
 import { MISSION, PILLARS, VISION } from "./VisionMission";
 
-/* "Why We Grow / Our Story": alternating image + text rows (rectangular 16px images, no circles or blobs).
+/* "Our Story": alternating image + text rows (rectangular 16px images, no circles or blobs).
    All wording is the client's existing copy. */
 
 
@@ -11,7 +11,7 @@ export default function OurStory({ cls = "" }: { cls?: string }) {
   return (
     <section className={`sec story ${cls}`} id="our-story" aria-labelledby="story-t">
       <div className="wrap">
-        <SecTitle id="story-t" eyebrow="Why We Grow" title="Our Story" />
+        <SecTitle id="story-t" title="Our Story" />
 
         {/* Vision & Mission: dark-green feature panel with quote cards + numbered beliefs */}
         <div className="vmx" id="vision-mission-home">

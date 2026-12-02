@@ -29,6 +29,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             orders: s.orders.filter((o) => o.status === "new").length,
             notify: s.notify.filter((n) => !n.done).length,
             soon: s.soon.length,
+            enquiries: s.enquiries.filter((n) => !n.done).length,
           }}
         />
         <LogoutButton />

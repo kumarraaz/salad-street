@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CATEGORIES, WHY } from "@/lib/data";
-import { Cta, Decor, Icon, SecTitle, Tbc } from "./ui";
+import { CATEGORIES } from "@/lib/data";
+import { Cta, Icon, Tbc } from "./ui";
 import fs from "node:fs";
 import path from "node:path";
 import { FARM_VIDEO_FALLBACK, SCENE } from "@/lib/media";
@@ -12,10 +12,10 @@ import { FarmPhotoVideo } from "./SectionsClient";
 /** Four-up benefit strip under the hero (content of the old hero badges + Why Choose Us). */
 export function FeatureStrip({ cls = "" }: { cls?: string }) {
   const items = [
-    { icon: "leaf", t: "100% Fresh", s: "Farm fresh ingredients" },
-    { icon: "handshake", t: "No Middlemen", s: "Connecting our farm directly with consumers" },
+    { icon: "leaf", t: "Farm Fresh Produce" },
+    { icon: "handshake", t: "Direct from Farm to end Customers" },
     { icon: "heart", t: "Healthy & Nutritious", s: "Made for everyday wellness", tbc: true },
-    { icon: "basket", t: "Ready to Eat", s: "Prepared fresh, ready to eat" },
+    { icon: "basket", t: "Fresh Harvested Ready to eat" },
   ];
   return (
     <section className={`fstrip ${cls}`} aria-label="Why Salad Street">
@@ -26,9 +26,11 @@ export function FeatureStrip({ cls = "" }: { cls?: string }) {
               <Icon k={it.icon} size={26} />
             </span>
             <b>{it.t}</b>
-            <small>
-              <Tbc t={it.s} on={it.tbc} />
-            </small>
+            {it.s ? (
+              <small>
+                <Tbc t={it.s} on={it.tbc} />
+              </small>
+            ) : null}
           </div>
         ))}
       </div>
@@ -110,31 +112,6 @@ export function FarmProcess({ title = "The Salad Street Farm Process" }: { title
         ))}
       </ol>
     </div>
-  );
-}
-
-/** Why Choose Salad Street (4 columns). */
-export function WhySection({ cls = "" }: { cls?: string }) {
-  return (
-    <section className={`why2 ${cls}`} aria-labelledby="why2-t">
-      <div className="sec wrap">
-        <Decor k="tomato" cls="why-tomato" />
-        <SecTitle id="why2-t" title="Why Choose Salad Street?" />
-        <div className="why-grid">
-          {WHY.map((w) => (
-            <div className="why-item" key={w.id}>
-              <span className="why-ic">
-                <Icon k={w.icon} size={28} />
-              </span>
-              <h3>{w.title}</h3>
-              <p>
-                <Tbc t={w.text} on={w.tbc} />
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
   );
 }
 

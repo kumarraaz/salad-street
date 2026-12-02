@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { CONFIG, type Product } from "@/lib/data";
 import { Icon } from "./ui";
 
@@ -53,7 +54,7 @@ function NotifyModal({ p, onClose }: { p: Product; onClose: () => void }) {
         {done ? (
           <div className="nt-done">
             <p>
-              <b>Thank you!</b> We&apos;ll let you know as soon as {p.name} is back in stock.
+              <b>Thank you!</b> We&apos;ll let you know as soon as {p.name} {/s$/i.test(p.name.trim()) ? "are" : "is"} back in stock.
             </p>
             <a className="btn btn-solid" href={done.wa} target="_blank" rel="noopener">
               <Icon k="wa" size={18} /> Also send on WhatsApp
@@ -99,7 +100,8 @@ export function NotifyButton({ p, cls = "" }: { p: Product; cls?: string }) {
       <button className={`btn-notify ${cls}`} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`Notify me when ${p.name} is back in stock`}>
         <Icon k="bell" size={17} /> Notify
       </button>
-      {open ? <NotifyModal p={p} onClose={() => setOpen(false)} /> : null}
+      {/* Rendered on <body>: inside a product card (which animates with a transform) a fixed modal would be squeezed into the card. */}
+      {open ? createPortal(<NotifyModal p={p} onClose={() => setOpen(false)} />, document.body) : null}
     </>
   );
 }

@@ -29,7 +29,9 @@ export type NotifyReq = { id: string; createdAt: string; productId: string; prod
 export type SoonProduct = SoonItem & { id: string };
 /** A tap on a "WhatsApp" order button: the chat happens on WhatsApp, so only the click is recorded. */
 export type WaClick = { id: string; createdAt: string; source: string; productId: string; productName: string };
-export type Store = { products: Product[]; orders: Order[]; notify: NotifyReq[]; soon: SoonProduct[]; waClicks: WaClick[] };
+/** A website enquiry (the "Have Any Query?" / Contact form). */
+export type Enquiry = { id: string; createdAt: string; name: string; email: string; phone: string; type: string; message: string; done: boolean };
+export type Store = { products: Product[]; orders: Order[]; notify: NotifyReq[]; soon: SoonProduct[]; waClicks: WaClick[]; enquiries: Enquiry[]; soonSeeded?: boolean };
 
 /* Pages and API routes are bundled separately, so each keeps its own copy; the file's
    modification time tells every copy when another one has saved a change. */
@@ -44,12 +46,14 @@ async function load(): Promise<Store> {
   if (cache && mtime === cacheMtime) return cache;
   try {
     const raw = JSON.parse(await fs.readFile(FILE, "utf8")) as Partial<Store>;
-    cache = { products: raw.products ?? [], orders: raw.orders ?? [], notify: raw.notify ?? [], soon: raw.soon ?? seedSoon(), waClicks: raw.waClicks ?? [] };
+    /* One-time: a saved store with no Coming Soon items gets the default list; after that the admin's list wins (even if emptied). */
+    const soon = raw.soonSeeded || raw.soon?.length ? (raw.soon ?? []) : seedSoon();
+    cache = { products: raw.products ?? [], orders: raw.orders ?? [], notify: raw.notify ?? [], soon, waClicks: raw.waClicks ?? [], enquiries: raw.enquiries ?? [], soonSeeded: true };
     cacheMtime = mtime;
   } catch {
     if (cache) return cache; // keep the last good copy if a read races a write
     // First run (or missing file): start from the products in the code.
-    cache = { products: SEED.map((p) => ({ ...p, inStock: p.inStock ?? true })), orders: [], notify: [], soon: seedSoon(), waClicks: [] };
+    cache = { products: SEED.map((p) => ({ ...p, inStock: p.inStock ?? true })), orders: [], notify: [], soon: seedSoon(), waClicks: [], enquiries: [], soonSeeded: true };
   }
   return cache;
 }

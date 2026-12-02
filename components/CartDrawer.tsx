@@ -6,7 +6,7 @@ import { BLOCKED_DATES, CONFIG, DELIVERY_SLOTS, baseId, inr, orderText, waLink, 
 import { Icon } from "./ui";
 import Media from "./Media";
 import { PinMsg } from "./PinCheck";
-import { FREE_DELIVERY_MIN, checkPin, deliveryNote } from "@/lib/delivery";
+import { checkPin, deliveryNote } from "@/lib/delivery";
 import { useApp } from "./Providers";
 
 /* Reservable delivery days: tomorrow to +14 days. Sundays and BLOCKED_DATES are disabled. */
@@ -75,7 +75,7 @@ Phone: ${d.phone}
 Address: ${d.address}${d.pin ? ` - ${d.pin}` : ""}${d.note ? `
 Note: ${d.note}` : ""}
 Delivery date: ${dateText}
-Delivery: ${deliveryNote(pinRes, total)}
+Delivery: ${deliveryNote(pinRes)}
 Payment: ${method}`;
     const wa = waLink(text);
     const upi = useUpi
@@ -127,8 +127,8 @@ Payment: ${method}`;
                 Pin code
                 <input name="pin" required value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="postal-code" />
               </label>
-              <PinMsg r={pinRes} total={total} />
-              {pinRes.status === "empty" ? <small className="co-hint">We deliver only in Delhi NCR. Free delivery in Gurugram on orders of {inr(FREE_DELIVERY_MIN)}+.</small> : null}
+              <PinMsg r={pinRes} />
+              {pinRes.status === "empty" ? <small className="co-hint">We deliver only in Delhi NCR.</small> : null}
               <label>Note (optional)<input name="note" /></label>
             </fieldset>
             <fieldset className="co-date">
@@ -279,7 +279,7 @@ Payment: ${method}`;
               <button className="btn btn-solid" type="button" onClick={() => setStep("checkout")}>
                 Proceed to Checkout
               </button>
-              <small>Delivering in Delhi NCR only · Free delivery in Gurugram on orders of {inr(FREE_DELIVERY_MIN)}+.</small>
+              <small>Delivering in Delhi NCR only.</small>
             </>
           ) : null}
           {lines.length && step === "checkout" ? (

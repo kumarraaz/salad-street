@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
-import { CONFIG, FAQS, REVIEWS, type Product } from "@/lib/data";
+import { CONFIG, FAQS, REVIEWS, TEAM, type Product } from "@/lib/data";
 import { getComingSoon, getProducts } from "@/lib/store";
 import { CtaRow, SecTitle } from "@/components/ui";
 import Hero from "@/components/Hero";
 import { HighlightCards } from "@/components/Cards";
 import { ReviewCarousel } from "@/components/Rails";
-import Founders from "@/components/Founders";
+import Founders, { Team } from "@/components/Founders";
 import { QueryBlock } from "@/components/Enquiry";
 import FaqColumns from "@/components/Faq";
-import { FarmStory, FeatureStrip, WhySection } from "@/components/Sections";
+import { FarmStory, FeatureStrip } from "@/components/Sections";
 import { Newsletter } from "@/components/SectionsClient";
 import PackShop from "@/components/PackShop";
 import OurStory from "@/components/OurStory";
-import NextWeek, { ComingSoon, nextWeekItems } from "@/components/NextWeek";
+import { ComingSoon } from "@/components/NextWeek";
 import Recipes from "@/components/Recipes";
 
 export const metadata: Metadata = {
@@ -39,12 +39,10 @@ const TONES = ["w", "c"] as const;
 
 export default async function HomePage() {
   const [products, soon] = await Promise.all([getProducts(), getComingSoon()]);
-  const nw = nextWeekItems(products);
   /* Sections in order. Hidden ones (no data) are dropped first, so white and cream always alternate. */
   const blocks: ((cls: string) => ReactNode)[] = [
     (c) => <FeatureStrip cls={c} />,
     (c) => <PackShop cls={c} id="our-products" />,
-    ...(nw.length ? [(c: string) => <NextWeek cls={c} items={nw} />] : []),
     (c) => <ComingSoon cls={c} items={soon} />,
     (c) => <FarmStory cls={c} />,
     (c) => <OurStory cls={c} />,
@@ -57,8 +55,8 @@ export default async function HomePage() {
         </div>
       </section>
     ),
-    (c) => <WhySection cls={c} />,
     (c) => <Founders cls={c} />,
+    ...(TEAM.length ? [(c: string) => <Team cls={c} />] : []),
     // Shown only once genuine reviews exist in lib/data.ts
     ...(REVIEWS.length
       ? [
