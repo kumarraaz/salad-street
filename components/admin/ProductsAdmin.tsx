@@ -136,6 +136,7 @@ function ProductForm({ p, cats, onDone }: { p: Product | null; cats: Cat[]; onDo
           Badge
           <select name="badge" defaultValue={p?.badge || ""}>
             <option value="">None</option>
+            <option value="Most Selling">Most Selling</option>
             <option value="Bestseller">Bestseller</option>
             <option value="Chef's pick">Chef&apos;s pick</option>
           </select>

@@ -1451,3 +1451,6 @@ section.bg-s{background:var(--bg-sage)}
 .rc-actions.two .rc-open{padding:0 10px;gap:6px;white-space:nowrap}
 @media (min-width:901px) and (max-width:1180px){.rc-actions.two{grid-template-columns:1fr}}
 @media (max-width:420px){.rc-actions.two{grid-template-columns:1fr}}
+
+/* Longer badges (e.g. "Most Selling") must not touch the heart on very small phones */
+@media (max-width:360px){.pbadge{left:6px;top:6px;padding:3px 6px;font-size:9.5px;letter-spacing:-.01em}}
