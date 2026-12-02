@@ -223,11 +223,12 @@ export const inStock = (p: Product) => p.inStock !== false;
    img stays "" until a photo is uploaded in the admin (Coming Soon page); a leaf tile is shown meanwhile. */
 export type SoonItem = { name: string; weight?: string; img: string; tint?: string };
 export const COMING_SOON: SoonItem[] = [
-  { name: "Bell Pepper", img: "" },
-  { name: "Zucchini", img: "" },
-  { name: "Cherry Tomatoes", img: "" },
+  { name: "Bell Pepper", img: "/images/soon/bell-pepper.webp" },
+  { name: "Zucchini", img: "/images/soon/zucchini.webp" },
+  { name: "Cherry Tomatoes", img: "/images/soon/cherry-tomatoes.webp" },
+  { name: "Broccoli", img: "/images/soon/broccoli.webp" },
   { name: "Cabbage", img: "" },
-  { name: "Methi", img: "" },
+  { name: "Methi", img: "/images/soon/methi.webp" },
 ];
 
 /* ============================ DELIVERY CALENDAR =====================
