@@ -2,7 +2,7 @@ import { clientIp, rateLimit, sameOrigin } from "@/lib/auth";
 import { bad, json, phoneOk, str } from "@/lib/api";
 import { cartProduct, inStock } from "@/lib/data";
 import { checkPin, deliveryNote } from "@/lib/delivery";
-import { getProducts, newId, writeStore, type OrderLine } from "@/lib/store";
+import { getDressings, getProducts, newId, writeStore, type OrderLine } from "@/lib/store";
 
 /** Checkout saves the order here (for the admin), then the customer sends it on WhatsApp.
     Prices are taken from the server's product list, never from the browser. */
@@ -18,16 +18,19 @@ export async function POST(req: Request) {
   const delivery = { date: str(b.delivery?.date, 10), slot: str(b.delivery?.slot, 20), area: pin.area, charge: "" };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(delivery.date) || !delivery.slot) return bad("Please choose a delivery date and slot.");
 
-  const products = await getProducts();
+  const [products, dressings] = await Promise.all([getProducts(), getDressings()]);
   const lines: OrderLine[] = [];
   for (const l of Array.isArray(b.lines) ? b.lines.slice(0, 50) : []) {
     const q = Math.min(99, Math.max(1, Math.floor(Number(l?.q) || 0)));
     const p = cartProduct(str(l?.id, 100), products);
     if (!p || !inStock(p) || p.price == null) continue;
-    lines.push({ id: p.id, name: p.name, weight: p.weight, price: p.price, q });
+    // Extra dressings: only for products that offer them, only ones that exist, prices from the server.
+    const ids: string[] = Array.isArray(l?.extras) ? Array.from(new Set<string>(l.extras.map((x: unknown) => str(x, 40)))) : [];
+    const extras = p.dressing ? ids.map((id) => dressings.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => !!d).map((d) => ({ name: d.name, price: d.price })) : [];
+    lines.push({ id: p.id, name: p.name, weight: p.weight, price: p.price, q, ...(extras.length ? { extras } : {}) });
   }
   if (!lines.length) return bad("Your cart is empty or the items are out of stock.");
-  const total = lines.reduce((s, l) => s + l.price * l.q, 0);
+  const total = lines.reduce((s, l) => s + (l.price + (l.extras || []).reduce((t, e) => t + e.price, 0)) * l.q, 0);
   delivery.charge = deliveryNote(pin);
 
   const order = await writeStore((s) => {

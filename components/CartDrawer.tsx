@@ -23,7 +23,7 @@ function deliveryDays() {
 }
 
 export function CartDrawer() {
-  const { lines, count, total, set, items, closeCart } = useApp();
+  const { lines, count, total, set, items, closeCart, dressings, toggleExtra } = useApp();
   const [step, setStep] = useState<"cart" | "checkout" | "done">("cart");
   const [pay, setPay] = useState<"upi" | "whatsapp">(CONFIG.upi ? "upi" : "whatsapp");
   const [done, setDone] = useState<{ upi: string; wa: string } | null>(null);
@@ -58,7 +58,7 @@ export function CartDrawer() {
           customer: { name: d.name, phone: d.phone, address: d.address, pin: d.pin, note: d.note },
           delivery: { date, slot },
           payment: method,
-          lines: lines.map((l) => ({ id: l.p.id, q: l.q })),
+          lines: lines.map((l) => ({ id: l.p.id, q: l.q, extras: l.extras.map((x) => x.id) })),
         }),
       });
       if (r.ok) orderId = (await r.json()).id || "";
@@ -175,10 +175,13 @@ Payment: ${method}`;
                 <span>Delivery</span>
                 <span>{dateText || "Choose a date and slot"}</span>
               </div>
-              {lines.map(({ p, q }) => (
+              {lines.map(({ p, q, extras, lineTotal }) => (
                 <div key={p.id}>
-                  <span>{p.name}{p.weight ? ` (${p.weight})` : ""} × {q}</span>
-                  <span>{priceText(p, q)}</span>
+                  <span>
+                    {p.name}{p.weight ? ` (${p.weight})` : ""} × {q}
+                    {extras.length ? <small className="ci-extra-sum">+ {extras.map((x) => x.name).join(", ")}</small> : null}
+                  </span>
+                  <span>{lineTotal == null ? "Price on request" : inr(lineTotal)}</span>
                 </div>
               ))}
             </div>
@@ -216,7 +219,7 @@ Payment: ${method}`;
           </div>
         ) : lines.length ? (
           <ul className="cart-list">
-            {lines.map(({ p, q }) => (
+            {lines.map(({ p, q, extras, lineTotal }) => (
               <li className="cart-item" key={p.id}>
                 <Media src={p.img} label="" alt="" cls="cutout" />
                 <div>
@@ -235,9 +238,23 @@ Payment: ${method}`;
                       +
                     </button>
                   </div>
+                  {p.dressing && dressings.length ? (
+                    <div className="ci-extras" role="group" aria-label={`Add extra dressing for ${p.name}, optional`}>
+                      <p className="ci-extras-t">
+                        Add Extra Dressing <small>Optional</small>
+                      </p>
+                      {dressings.map((d) => (
+                        <label key={d.id}>
+                          <input type="checkbox" checked={extras.some((x) => x.id === d.id)} onChange={() => toggleExtra(p.id, d.id)} />
+                          <span>{d.name}</span>
+                          <b>+ {inr(d.price)}</b>
+                        </label>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
                 <div className="ci-right">
-                  {priceText(p, q)}
+                  {lineTotal == null ? "Price on request" : inr(lineTotal)}
                   <button
                     type="button"
                     data-rm={p.id}

@@ -201,3 +201,13 @@ a.adm-stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,67,18
   .adm-logo b{font-size:14px}
   .adm-logo small{display:none}
 }
+
+/* Dressings */
+.adm-dress{display:grid;gap:10px;margin-bottom:14px}
+.adm-dress-row{display:grid;grid-template-columns:minmax(0,1fr) 110px auto auto;gap:8px;align-items:center}
+.adm-dress-row.add{grid-template-columns:minmax(0,1fr) 110px auto}
+.adm-dress-row input{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:0 12px;border:1px solid #DCE3D8;border-radius:10px;background:#FBFCF9;font:inherit}
+@media (max-width:640px){
+  .adm-dress-row,.adm-dress-row.add{grid-template-columns:minmax(0,1fr) 96px}
+  .adm-dress-row .adm-btn{grid-column:auto}
+}

@@ -7,14 +7,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { COMING_SOON, PRODUCTS as SEED, type Product, type SoonItem } from "./data";
+import { COMING_SOON, PRODUCTS as SEED, type Dressing, type Product, type SoonItem } from "./data";
 
 export const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const FILE = path.join(DATA_DIR, "store.json");
 
 export type OrderStatus = "new" | "confirmed" | "delivered" | "cancelled";
-export type OrderLine = { id: string; name: string; weight: string; price: number; q: number };
+export type OrderLine = { id: string; name: string; weight: string; price: number; q: number; extras?: { name: string; price: number }[] };
 export type Order = {
   id: string;
   createdAt: string;
@@ -31,7 +31,7 @@ export type SoonProduct = SoonItem & { id: string };
 export type WaClick = { id: string; createdAt: string; source: string; productId: string; productName: string };
 /** A website enquiry (the "Have Any Query?" / Contact form). */
 export type Enquiry = { id: string; createdAt: string; name: string; email: string; phone: string; type: string; message: string; done: boolean };
-export type Store = { products: Product[]; orders: Order[]; notify: NotifyReq[]; soon: SoonProduct[]; waClicks: WaClick[]; enquiries: Enquiry[]; soonSeeded?: boolean; badgesSeeded?: boolean };
+export type Store = { products: Product[]; orders: Order[]; notify: NotifyReq[]; soon: SoonProduct[]; waClicks: WaClick[]; enquiries: Enquiry[]; soonSeeded?: boolean; badgesSeeded?: boolean; dressings: Dressing[]; dressingSeeded?: boolean };
 
 /* Pages and API routes are bundled separately, so each keeps its own copy; the file's
    modification time tells every copy when another one has saved a change. */
@@ -51,13 +51,19 @@ async function load(): Promise<Store> {
     /* One-time: a saved store with no Coming Soon items gets the default list; after that the admin's list wins (even if emptied). */
     const soon = (raw.soonSeeded || raw.soon?.length ? (raw.soon ?? []) : seedSoon()).map((x) => (x.img ? x : { ...x, img: DEFAULT_SOON_IMG.get(x.name) ?? "" }));
     /* One-time: Salad Leaves Mix gets the "Most Selling" badge on a store saved before it existed; after that the admin's choice wins. */
-    const products = (raw.products ?? []).map((p) => (!raw.badgesSeeded && p.id === "salad-leaves-mix" && !p.badge ? { ...p, badge: "Most Selling" as const } : p));
-    cache = { products, orders: raw.orders ?? [], notify: raw.notify ?? [], soon, waClicks: raw.waClicks ?? [], enquiries: raw.enquiries ?? [], soonSeeded: true, badgesSeeded: true };
+    const products = (raw.products ?? []).map((p) => {
+      let q = p;
+      if (!raw.badgesSeeded && p.id === "salad-leaves-mix" && !p.badge) q = { ...q, badge: "Most Selling" as const };
+      /* One-time: the extra-dressing option is switched on for Salad Leaves Mix; after that the admin's choice wins. */
+      if (!raw.dressingSeeded && p.id === "salad-leaves-mix" && p.dressing === undefined) q = { ...q, dressing: true };
+      return q;
+    });
+    cache = { products, orders: raw.orders ?? [], notify: raw.notify ?? [], soon, waClicks: raw.waClicks ?? [], enquiries: raw.enquiries ?? [], soonSeeded: true, badgesSeeded: true, dressings: raw.dressings ?? [], dressingSeeded: true };
     cacheMtime = mtime;
   } catch {
     if (cache) return cache; // keep the last good copy if a read races a write
     // First run (or missing file): start from the products in the code.
-    cache = { products: SEED.map((p) => ({ ...p, inStock: p.inStock ?? true })), orders: [], notify: [], soon: seedSoon(), waClicks: [], enquiries: [], soonSeeded: true, badgesSeeded: true };
+    cache = { products: SEED.map((p) => ({ ...p, inStock: p.inStock ?? true })), orders: [], notify: [], soon: seedSoon(), waClicks: [], enquiries: [], soonSeeded: true, badgesSeeded: true, dressings: [], dressingSeeded: true };
   }
   return cache;
 }
@@ -89,6 +95,10 @@ export function writeStore<T>(fn: (s: Store) => T | Promise<T>): Promise<T> {
 
 export async function getProducts(): Promise<Product[]> {
   return (await load()).products;
+}
+
+export async function getDressings(): Promise<Dressing[]> {
+  return (await load()).dressings;
 }
 
 export async function getComingSoon(): Promise<SoonProduct[]> {

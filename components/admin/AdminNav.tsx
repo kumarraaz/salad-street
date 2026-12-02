@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/admin", label: "Dashboard", icon: "grid" },
   { href: "/admin/products", label: "Products", icon: "basket" },
   { href: "/admin/coming-soon", label: "Coming Soon", icon: "sprout", count: "soon" },
+  { href: "/admin/dressings", label: "Dressings", icon: "drop" },
   { href: "/admin/orders", label: "Orders", icon: "cart", count: "orders" },
   { href: "/admin/notify", label: "Notify requests", icon: "bell", count: "notify" },
   { href: "/admin/enquiries", label: "Enquiries", icon: "mail", count: "enquiries" },
