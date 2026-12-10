@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CATEGORIES, productsInCategory } from "@/lib/data";
+import { categoriesWithProducts, productsInCategory } from "@/lib/data";
 import { getProducts } from "@/lib/store";
 import { CtaRow, PageHero } from "@/components/ui";
 import Media from "@/components/Media";
@@ -15,7 +15,7 @@ export default async function CategoriesPage() {
       <section className="sec">
         <div className="wrap">
           <div className="pgrid">
-            {CATEGORIES.map((c) => {
+            {categoriesWithProducts(products).map((c) => {
               const n = productsInCategory(c.id, products);
               return (
                 <Link className="cat" key={c.id} href={`/products?cat=${c.id}`}>

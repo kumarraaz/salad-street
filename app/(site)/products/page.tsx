@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/data";
+import { CATEGORIES, categoriesWithProducts } from "@/lib/data";
 import { getProducts } from "@/lib/store";
 import { PageHero } from "@/components/ui";
 import { ProductGrid } from "@/components/Products";
@@ -29,7 +29,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <Link className="chip" href="/products" aria-current={!c}>
               All ({PRODUCTS.length})
             </Link>
-            {CATEGORIES.map((x) => (
+            {categoriesWithProducts(PRODUCTS).map((x) => (
               <Link className="chip" key={x.id} href={`/products?cat=${x.id}`} aria-current={!!c && c.id === x.id}>
                 {x.name} ({PRODUCTS.filter((p) => p.cat === x.id).length})
               </Link>

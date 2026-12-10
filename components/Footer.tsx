@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CATEGORIES, CONFIG } from "@/lib/data";
+import { CONFIG, categoriesWithProducts } from "@/lib/data";
+import { getProducts } from "@/lib/store";
 import { Logo } from "./ui";
 import { ContactRows } from "./ContactRows";
 
@@ -12,7 +13,8 @@ function Soc({ k, cls, label, children }: { k: string; cls: string; label: strin
   ) : null; // no profile URL yet → hide the icon instead of linking to "#"
 }
 
-export default function Footer() {
+export default async function Footer() {
+  const cats = categoriesWithProducts(await getProducts());
   return (
     <footer className="site-footer" id="siteFooter">
       <div className="wrap">
@@ -65,7 +67,7 @@ export default function Footer() {
           <div className="fcol">
             <h3>Categories</h3>
             <ul>
-              {CATEGORIES.map((c) => (
+              {cats.map((c) => (
                 <li key={c.id}>
                   <Link href={`/products?cat=${c.id}`}>{c.name}</Link>
                 </li>
