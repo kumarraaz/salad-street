@@ -42,8 +42,7 @@ export default function Floating() {
   const addToCart = (id: string) => {
     const p = PRODUCTS.find((x) => x.id === id);
     if (!p) return;
-    add(p.id);
-    toast(`${p.name} added to cart`, { label: "View cart", run: openCart });
+    if (add(p.id)) toast(`${p.name} added to cart`, { label: "View cart", run: openCart });
   };
 
   const answer = (raw: string): ReactNode => {

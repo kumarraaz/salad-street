@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { cartProduct, inStock, unitPrice, type Dressing, type Product } from "@/lib/data";
+import { checkPin } from "@/lib/delivery";
+import PinGate from "./PinGate";
 
 type ToastAction = { label: string; run: () => void };
 type ToastState = { text: string; action?: ToastAction; show: boolean };
@@ -20,7 +22,10 @@ type Ctx = {
   lines: CartLine[];
   count: number;
   total: number;
-  add: (id: string, q?: number) => void;
+  /** Adds to the cart and returns true, or (no deliverable pin code saved yet) opens the delivery check popup and returns false. */
+  add: (id: string, q?: number) => boolean;
+  /** The customer's checked Delhi NCR pin code ("" until checked). */
+  savedPin: string;
   set: (id: string, q: number) => void;
   wish: string[];
   toggleWish: (id: string) => boolean;
@@ -44,6 +49,8 @@ export default function Providers({ children, products, dressings }: { children:
   const [items, setItems] = useState<Record<string, number>>({});
   const [extras, setExtras] = useState<Record<string, string[]>>({});
   const [wish, setWish] = useState<string[]>([]);
+  const [savedPin, setSavedPin] = useState("");
+  const [gate, setGate] = useState<{ id: string; q: number } | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [toastState, setToastState] = useState<ToastState>({ text: "", show: false });
   const lastFocus = useRef<HTMLElement | null>(null);
@@ -54,6 +61,8 @@ export default function Providers({ children, products, dressings }: { children:
     try {
       setItems(JSON.parse(localStorage.getItem("ss-cart") || "{}"));
       setExtras(JSON.parse(localStorage.getItem("ss-extras") || "{}"));
+      const sp = localStorage.getItem("ss-pin") || "";
+      if (checkPin(sp).status === "ok") setSavedPin(sp);
       setWish(JSON.parse(localStorage.getItem("ss-wish") || "[]"));
     } catch {
       /* ignore */
@@ -68,13 +77,26 @@ export default function Providers({ children, products, dressings }: { children:
     }
   };
 
-  const add = useCallback((id: string, q = 1) => {
+  const addNow = useCallback((id: string, q = 1) => {
     setItems((cur) => {
       const next = { ...cur, [id]: (cur[id] || 0) + q };
       persist(next);
       return next;
     });
   }, []);
+
+  /** Add to cart, once we know the customer is in our delivery area (asked once, then remembered in this browser). */
+  const add = useCallback(
+    (id: string, q = 1) => {
+      if (savedPin) {
+        addNow(id, q);
+        return true;
+      }
+      setGate({ id, q });
+      return false;
+    },
+    [savedPin, addNow],
+  );
 
   const persistExtras = (next: Record<string, string[]>) => {
     try {
@@ -213,6 +235,7 @@ export default function Providers({ children, products, dressings }: { children:
     lines,
     count,
     total,
+    savedPin,
     dressings,
     toggleExtra,
     add,
@@ -226,5 +249,23 @@ export default function Providers({ children, products, dressings }: { children:
     toastState,
     hideToast,
   };
-  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
+  const gateName = gate ? (cartProduct(gate.id, products)?.name ?? "this item") : "";
+  const confirmPin = (pin: string) => {
+    if (!gate) return;
+    try {
+      localStorage.setItem("ss-pin", pin);
+    } catch {
+      /* ignore */
+    }
+    setSavedPin(pin);
+    addNow(gate.id, gate.q);
+    setGate(null);
+    toast(`${gate.q > 1 ? `${gate.q} × ` : ""}${gateName} added to cart`, { label: "View cart", run: openCart });
+  };
+  return (
+    <AppCtx.Provider value={value}>
+      {children}
+      {gate ? <PinGate name={gateName} onClose={() => setGate(null)} onConfirm={confirmPin} /> : null}
+    </AppCtx.Provider>
+  );
 }

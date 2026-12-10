@@ -110,7 +110,7 @@ function PackCard({ p }: { p: Product }) {
         img={img}
         label={`Add ${p.name}${weight ? ` ${weight}` : ""} to cart`}
         onAdd={() => {
-          add(key);
+          if (!add(key)) return false;
           toast(`${p.name}${weight ? ` (${weight})` : ""} added to cart`, { label: "View cart", run: openCart });
         }}
       />
