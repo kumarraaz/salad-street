@@ -13,6 +13,7 @@ export async function POST(req: Request) {
   const rzpOrderId = str(b.razorpay_order_id, 60);
   const paymentId = str(b.razorpay_payment_id, 60);
   const signature = str(b.razorpay_signature, 200);
+  if (!orderId || !rzpOrderId || !paymentId || !signature) return bad("Missing payment details.", 400);
   const o = (await readStore()).orders.find((x) => x.id === orderId);
   if (!o?.pay || o.pay.rzpOrderId !== rzpOrderId) return bad("Order not found.", 404);
   if (!verifyPaymentSignature(rzpOrderId, paymentId, signature)) return bad("Payment could not be verified.", 400);

@@ -22,20 +22,29 @@ export const razorpayKeyId = () => keyId(); // the key id is public (it is sent 
 export const webhookConfigured = () => !!env("RAZORPAY_WEBHOOK_SECRET");
 
 export type RzpOrder = { id: string; amount: number; currency: string; status: string };
+/** Razorpay error with its HTTP status (401 = wrong / revoked API keys). */
+export class RazorpayError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+export const MIN_AMOUNT_PAISE = 100; // Razorpay minimum order amount (₹1)
 
 /** Create a Razorpay order. amount is in rupees; Razorpay wants paise. */
 export async function createRazorpayOrder(amountRupees: number, receipt: string, notes: Record<string, string>): Promise<RzpOrder> {
+  const paise = Math.round(amountRupees * 100);
+  if (!Number.isFinite(paise) || paise < MIN_AMOUNT_PAISE) throw new RazorpayError(`Amount must be at least ${MIN_AMOUNT_PAISE} paise.`, 400);
   const res = await fetch(`${API()}/v1/orders`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: "Basic " + Buffer.from(`${keyId()}:${keySecret()}`).toString("base64"),
     },
-    body: JSON.stringify({ amount: Math.round(amountRupees * 100), currency: "INR", receipt: receipt.slice(0, 40), notes }),
+    body: JSON.stringify({ amount: paise, currency: "INR", receipt: receipt.slice(0, 40), notes }),
     cache: "no-store",
   });
   const j = await res.json().catch(() => ({}));
-  if (!res.ok || !j.id) throw new Error(j?.error?.description || `Razorpay responded ${res.status}`);
+  if (!res.ok || !j.id) throw new RazorpayError(j?.error?.description || `Razorpay responded ${res.status}`, res.status);
   return j as RzpOrder;
 }
 

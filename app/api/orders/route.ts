@@ -3,7 +3,7 @@ import { bad, json, phoneOk, str } from "@/lib/api";
 import { MIN_ORDER, cartProduct, inStock } from "@/lib/data";
 import { checkPin, deliveryNote } from "@/lib/delivery";
 import { getDressings, getProducts, newId, writeStore, type OnlinePay, type OrderLine } from "@/lib/store";
-import { createRazorpayOrder, razorpayEnabled, razorpayKeyId } from "@/lib/razorpay";
+import { RazorpayError, createRazorpayOrder, razorpayEnabled, razorpayKeyId } from "@/lib/razorpay";
 
 /** Checkout saves the order here (for the admin), then the customer sends it on WhatsApp.
     Prices are taken from the server's product list, never from the browser. */
@@ -45,8 +45,11 @@ export async function POST(req: Request) {
       const r = await createRazorpayOrder(total, id, { order: id, customer: customer.name, phone: customer.phone });
       pay = { provider: "razorpay", rzpOrderId: r.id, amount: total, status: "pending" };
     } catch (e) {
-      console.error("[razorpay] order create failed:", (e as Error).message);
-      return bad("Could not start the online payment. Please try again, or choose Pay after confirmation.", 502);
+      const st = e instanceof RazorpayError ? e.status : 0;
+      console.error("[razorpay] order create failed:", st, (e as Error).message);
+      if (st === 400 && /paise/.test((e as Error).message)) return bad((e as Error).message, 400);
+      // 401 = the server's Razorpay keys are wrong or revoked; anything else is a Razorpay / network error.
+      return bad("Could not start the online payment. Please try again, or choose Pay after confirmation.", st === 401 ? 401 : 500);
     }
   }
 
