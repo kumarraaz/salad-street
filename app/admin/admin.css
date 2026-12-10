@@ -217,3 +217,4 @@ a.adm-stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,67,18
 .adm-rzp.live b{color:#1B5E20}.adm-rzp.test b{color:#9A6700}.adm-rzp.off b{color:#8E1B1B}
 .adm-pay{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
 .adm-pay.paid{background:#E8F5E9;color:#1B5E20}.adm-pay.pending{background:#FFF4D6;color:#7A5300}.adm-pay.failed{background:#FDECEA;color:#8E1B1B}
+.adm-rzp-k{display:block;margin-top:4px;font-weight:600}.adm-rzp-k.ok{color:#1B5E20}.adm-rzp-k.bad{color:#B42318}
