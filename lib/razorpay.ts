@@ -10,7 +10,14 @@
    ===================================================================== */
 import crypto from "node:crypto";
 
-const env = (k: string) => (process.env[k] || "").trim();
+/* Tolerant of common paste mistakes in the hosting panel: spaces/new lines, surrounding quotes,
+   or the whole "NAME=value" line pasted into the value box. */
+const env = (k: string) => {
+  let v = (process.env[k] || "").trim();
+  if (v.startsWith(k + "=")) v = v.slice(k.length + 1).trim();
+  if (/^(["'`]).*\1$/.test(v)) v = v.slice(1, -1).trim();
+  return v;
+};
 const keyId = () => env("RAZORPAY_KEY_ID");
 const keySecret = () => env("RAZORPAY_KEY_SECRET");
 const API = () => env("RAZORPAY_API_BASE") || "https://api.razorpay.com"; // override only for local tests
@@ -67,4 +74,23 @@ export function verifyWebhookSignature(rawBody: string, signature: string) {
   if (!secret || !signature) return false;
   const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
   return safeEqual(expected, signature);
+}
+
+/** Admin diagnostic: ask Razorpay whether these keys work (read-only: lists 1 order). */
+export async function checkRazorpayKeys(): Promise<{ ok: boolean; message: string }> {
+  if (!razorpayEnabled()) return { ok: false, message: "RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET are not set" };
+  const id = keyId();
+  if (!/^rzp_(test|live)_[A-Za-z0-9]+$/.test(id)) return { ok: false, message: `RAZORPAY_KEY_ID looks wrong (should start with rzp_test_ or rzp_live_, got "${id.slice(0, 12)}…")` };
+  try {
+    const res = await fetch(`${API()}/v1/orders?count=1`, {
+      headers: { Authorization: "Basic " + Buffer.from(`${id}:${keySecret()}`).toString("base64") },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.ok) return { ok: true, message: "Keys accepted by Razorpay" };
+    const j = await res.json().catch(() => ({}));
+    return { ok: false, message: `Razorpay rejected the keys (${res.status}${j?.error?.description ? `: ${j.error.description}` : ""}). Check the key id and secret are a matching pair from the same mode.` };
+  } catch (e) {
+    return { ok: false, message: `Could not reach Razorpay from the server (${(e as Error).message})` };
+  }
 }

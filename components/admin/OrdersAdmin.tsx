@@ -17,7 +17,7 @@ export const waNumber = (phone: string) => {
 
 const PAY_LABEL = { paid: "Paid online", pending: "Payment pending", failed: "Payment failed" } as const;
 
-export default function OrdersAdmin({ orders, waClicks, initial, rzp }: { orders: Order[]; waClicks: WaClick[]; initial: string; rzp?: { mode: "test" | "live" | "off"; webhook: boolean } }) {
+export default function OrdersAdmin({ orders, waClicks, initial, rzp }: { orders: Order[]; waClicks: WaClick[]; initial: string; rzp?: { mode: "test" | "live" | "off"; webhook: boolean; keys?: { ok: boolean; message: string } } }) {
   const router = useRouter();
   const [filter, setFilter] = useState(initial);
   const [msg, setMsg] = useState("");
@@ -40,6 +40,7 @@ export default function OrdersAdmin({ orders, waClicks, initial, rzp }: { orders
           Online payments (Razorpay):{" "}
           <b>{rzp.mode === "live" ? "Live" : rzp.mode === "test" ? "Test mode (no real money)" : "Not set up"}</b>
           {rzp.mode !== "off" && !rzp.webhook ? " · webhook secret not set" : ""}
+          {rzp.keys ? <span className={`adm-rzp-k ${rzp.keys.ok ? "ok" : "bad"}`}>{rzp.keys.ok ? "✓ " : "✗ "}{rzp.keys.message}</span> : null}
         </p>
       ) : null}
       <div className="adm-tabs" role="tablist" aria-label="Filter orders">
