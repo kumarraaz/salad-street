@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { BLOCKED_DATES, CONFIG, DELIVERY_SLOTS, baseId, inr, orderText, waLink, priceText } from "@/lib/data";
 import { Icon } from "./ui";
 import Media from "./Media";
@@ -23,7 +23,7 @@ function deliveryDays() {
 }
 
 export function CartDrawer() {
-  const { lines, count, total, set, items, closeCart, dressings, toggleExtra } = useApp();
+  const { lines, count, total, set, items, closeCart, dressings, toggleExtra, savedPin } = useApp();
   const [step, setStep] = useState<"cart" | "checkout" | "done">("cart");
   const [pay, setPay] = useState<"upi" | "whatsapp">(CONFIG.upi ? "upi" : "whatsapp");
   const [done, setDone] = useState<{ upi: string; wa: string } | null>(null);
@@ -35,6 +35,10 @@ export function CartDrawer() {
   const upiOk = !!CONFIG.upi && priced && total > 0;
 
   const [pin, setPin] = useState("");
+  // The pin code checked in the Add to Cart popup is pre-filled at checkout.
+  useEffect(() => {
+    if (savedPin) setPin((cur) => cur || savedPin);
+  }, [savedPin]);
   const pinRes = checkPin(pin);
   const pinOk = pinRes.status === "ok";
   const [saving, setSaving] = useState(false);

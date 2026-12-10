@@ -56,7 +56,7 @@ export function Badge({ p }: { p: Product }) {
 }
 
 /* Motion: Add to Cart → squish, "Added ✓" with a self-drawing tick (reverts after 1.6s), image flies to the cart */
-export function AddButton({ label, dataAdd, img, onAdd }: { label: string; dataAdd: string; img?: string; onAdd: () => void }) {
+export function AddButton({ label, dataAdd, img, onAdd }: { label: string; dataAdd: string; img?: string; onAdd: () => boolean | void }) {
   const [added, setAdded] = useState(false);
   const t = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(t.current), []);
@@ -68,7 +68,7 @@ export function AddButton({ label, dataAdd, img, onAdd }: { label: string; dataA
       aria-label={label}
       onClick={(e) => {
         const btn = e.currentTarget;
-        onAdd();
+        if (onAdd() === false) return; // delivery check popup opened; the item is added once the pin code is confirmed
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
           btn.animate([{ transform: "scale(1)" }, { transform: "scale(.94,.9)" }, { transform: "scale(1)" }], { duration: 300, easing: "cubic-bezier(.34,1.56,.64,1)" });
         const frame = btn.closest("article")?.querySelector(".pimg, .pk-img") ?? null;
@@ -151,7 +151,7 @@ export function ProductCard({ p }: { p: Product }) {
         img={p.pack || p.img}
         label={`Add ${p.name} to cart`}
         onAdd={() => {
-          add(p.id);
+          if (!add(p.id)) return false;
           toast(`${p.name} added to cart`, { label: "View cart", run: openCart });
         }}
       />
@@ -244,8 +244,7 @@ export function BuyBox({ p }: { p: Product }) {
           type="button"
           data-add={p.id}
           onClick={() => {
-            add(p.id, q);
-            toast(`${q} × ${p.name} added to cart`, { label: "View cart", run: openCart });
+            if (add(p.id, q)) toast(`${q} × ${p.name} added to cart`, { label: "View cart", run: openCart });
           }}
         >
           <Icon k="cart" size={18} /> Add to Cart

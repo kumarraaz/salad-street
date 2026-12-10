@@ -1464,3 +1464,15 @@ section.bg-s{background:var(--bg-sage)}
 .ci-extras input{width:20px;height:20px;accent-color:#3A7D1E;margin:0}
 .ci-extras b{font-size:13px;color:#104312;white-space:nowrap}
 .ci-extra-sum{display:block;color:#5E6B57;font-size:12px}
+
+/* Add to Cart: delivery (pin code) check popup */
+.pg-modal{width:min(420px,100%);min-width:0}
+.pg-form{display:grid;gap:12px;margin-top:6px}
+.pg-form p{color:#3A4234;font-size:14.5px;margin:0;overflow-wrap:anywhere}
+.pg-form label{display:grid;gap:5px;font-size:13px;font-weight:600;color:#3A4234}
+.pg-form input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:0 14px;border:1px solid #DCE3D8;border-radius:12px;background:#FBFCF9;font:inherit;font-size:18px;letter-spacing:.12em}
+.pg-form input:focus{outline:none;border-color:#4B781E;box-shadow:0 0 0 4px rgba(124,194,74,.3)}
+.pg-form .pin-msg{margin:0;font-size:14px;line-height:1.45}
+.pg-form .pin-msg.ok{color:#1B5E20;font-weight:600}
+.pg-form .btn{width:100%;white-space:normal;text-align:center}
+.pg-form .btn[disabled]{opacity:.55;cursor:not-allowed}
