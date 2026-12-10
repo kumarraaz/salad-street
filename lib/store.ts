@@ -24,6 +24,18 @@ export type Order = {
   payment: string;
   lines: OrderLine[];
   total: number;
+  /** Online payment through Razorpay (absent for "pay after confirmation" orders). */
+  pay?: OnlinePay;
+};
+export type OnlinePay = {
+  provider: "razorpay";
+  rzpOrderId: string;
+  amount: number; // rupees
+  status: "pending" | "paid" | "failed";
+  paymentId?: string;
+  method?: string;
+  paidAt?: string;
+  error?: string;
 };
 export type NotifyReq = { id: string; createdAt: string; productId: string; productName: string; name: string; phone: string; done: boolean };
 export type SoonProduct = SoonItem & { id: string };

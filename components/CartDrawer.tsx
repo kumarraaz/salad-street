@@ -9,6 +9,32 @@ import { PinMsg } from "./PinCheck";
 import { checkPin, deliveryNote } from "@/lib/delivery";
 import { useApp } from "./Providers";
 
+/* Razorpay Checkout script, loaded only when the customer chooses to pay online. */
+type RazorpayInstance = { open: () => void; on: (ev: string, cb: (resp: { error?: { description?: string } }) => void) => void };
+declare global {
+  interface Window {
+    Razorpay?: new (opts: Record<string, unknown>) => RazorpayInstance;
+  }
+}
+let rzpScript: Promise<boolean> | null = null;
+function loadRazorpay(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+  if (!rzpScript)
+    rzpScript = new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.async = true;
+      s.onload = () => resolve(!!window.Razorpay);
+      s.onerror = () => {
+        rzpScript = null; // allow a retry
+        resolve(false);
+      };
+      document.body.appendChild(s);
+    });
+  return rzpScript;
+}
+
 /* Reservable delivery days: tomorrow to +14 days. Sundays and BLOCKED_DATES are disabled. */
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const dayLabel = (d: Date) => d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
@@ -23,7 +49,7 @@ function deliveryDays() {
 }
 
 export function CartDrawer() {
-  const { lines, count, total, set, items, closeCart, dressings, toggleExtra, savedPin, add, products } = useApp();
+  const { lines, count, total, set, items, closeCart, dressings, toggleExtra, savedPin, add, products, payOnline } = useApp();
   /* Minimum order: below MIN_ORDER the customer cannot proceed to checkout. */
   const [tried, setTried] = useState(false);
   const belowMin = lines.length > 0 && total < MIN_ORDER;
@@ -32,14 +58,18 @@ export function CartDrawer() {
   const inCart = new Set(lines.map((l) => baseId(l.p.id)));
   const more = products.filter((p) => inStock(p) && p.price != null && !inCart.has(p.id)).slice(0, 8);
   const [step, setStep] = useState<"cart" | "checkout" | "done">("cart");
-  const [pay, setPay] = useState<"upi" | "whatsapp">(CONFIG.upi ? "upi" : "whatsapp");
-  const [done, setDone] = useState<{ upi: string; wa: string } | null>(null);
+  const [pay, setPay] = useState<"razorpay" | "upi" | "whatsapp">(payOnline ? "razorpay" : CONFIG.upi ? "upi" : "whatsapp");
+  const [done, setDone] = useState<{ upi: string; wa: string; paid?: { orderId: string; paymentId: string } } | null>(null);
+  const [payErr, setPayErr] = useState("");
+  /* A Razorpay order already created for this exact cart: reused if the customer retries, so no duplicate orders. */
+  const [rzpPending, setRzpPending] = useState<{ sig: string; orderId: string; rz: { keyId: string; orderId: string; amount: number; currency: string } } | null>(null);
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState("");
   const days = step === "checkout" ? deliveryDays() : [];
   const dateText = date ? `${days.find((x) => x.key === date)?.label ?? date}${slot ? ` · ${slot}` : ""}` : "";
   const priced = lines.length > 0 && lines.every((l) => l.p.price != null);
   const upiOk = !!CONFIG.upi && priced && total > 0;
+  const rzpOk = payOnline && priced && total > 0;
 
   const [pin, setPin] = useState("");
   // The pin code checked in the Add to Cart popup is pre-filled at checkout.
@@ -54,6 +84,7 @@ export function CartDrawer() {
     if (saving) return;
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     if (!date || !slot || !pinOk || total < MIN_ORDER) return; // native validation already blocks this; belt and braces
+    if (pay === "razorpay" && rzpOk) return payOnlineNow(d);
     const method = pay === "upi" && upiOk ? "UPI (online)" : "Pay after confirmation on WhatsApp";
     const useUpi = pay === "upi" && upiOk;
     // Open the WhatsApp tab now, while we still have the click (pop-up blockers), and fill it in after saving.
@@ -78,16 +109,7 @@ export function CartDrawer() {
     }
     setSaving(false);
     // 2) The order message for WhatsApp.
-    const text = `${orderId ? `Order ID: ${orderId}
-` : ""}${orderText(lines, total)}
-
-Name: ${d.name}
-Phone: ${d.phone}
-Address: ${d.address}${d.pin ? ` - ${d.pin}` : ""}${d.note ? `
-Note: ${d.note}` : ""}
-Delivery date: ${dateText}
-Delivery: ${deliveryNote(pinRes)}
-Payment: ${method}`;
+    const text = waText(orderId, d, method);
     const wa = waLink(text);
     const upi = useUpi
       ? `upi://pay?pa=${encodeURIComponent(CONFIG.upi)}&pn=${encodeURIComponent("Salad Street")}&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Salad Street order ${orderId} · delivery ${date} ${slot}`)}`
@@ -101,6 +123,93 @@ Payment: ${method}`;
         tab.location.href = wa;
       } else window.open(wa, "_blank", "noopener");
     }
+  };
+
+  /* Order details for WhatsApp (sent after payment, or as the order itself for "pay after confirmation"). */
+  const waText = (orderId: string, d: Record<string, string>, method: string) => `${orderId ? `Order ID: ${orderId}
+` : ""}${orderText(lines, total)}
+
+Name: ${d.name}
+Phone: ${d.phone}
+Address: ${d.address}${d.pin ? ` - ${d.pin}` : ""}${d.note ? `
+Note: ${d.note}` : ""}
+Delivery date: ${dateText}
+Delivery: ${deliveryNote(pinRes)}
+Payment: ${method}`;
+
+  /* Razorpay: 1) the server saves the order and creates the Razorpay order for the server-side total,
+     2) Razorpay Checkout opens, 3) the server verifies the payment signature. A webhook also confirms it. */
+  const payOnlineNow = async (d: Record<string, string>) => {
+    setSaving(true);
+    setPayErr("");
+    const sig = JSON.stringify([lines.map((l) => [l.p.id, l.q, l.extras.map((x) => x.id)]), total, d.name, d.phone, d.address, d.pin, date, slot]);
+    let pending = rzpPending && rzpPending.sig === sig ? rzpPending : null;
+    if (!pending) {
+      try {
+        const r = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer: { name: d.name, phone: d.phone, address: d.address, pin: d.pin, note: d.note },
+            delivery: { date, slot },
+            payment: "razorpay",
+            lines: lines.map((l) => ({ id: l.p.id, q: l.q, extras: l.extras.map((x) => x.id) })),
+          }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.razorpay) throw new Error(j.error || "Could not start the online payment. Please try again.");
+        pending = { sig, orderId: j.id, rz: j.razorpay };
+        setRzpPending(pending);
+      } catch (x) {
+        setPayErr(x instanceof Error ? x.message : "Could not start the online payment. Please try again.");
+        setSaving(false);
+        return;
+      }
+    }
+    if (!(await loadRazorpay())) {
+      setPayErr("The payment window could not load. Check your internet connection and try again.");
+      setSaving(false);
+      return;
+    }
+    const p = pending;
+    const rzp = new window.Razorpay!({
+      key: p.rz.keyId,
+      amount: p.rz.amount,
+      currency: p.rz.currency,
+      order_id: p.rz.orderId,
+      name: "Salad Street Farms",
+      description: `Order ${p.orderId}`,
+      prefill: { name: d.name, contact: d.phone },
+      notes: { order: p.orderId },
+      theme: { color: "#104312" },
+      handler: async (resp: Record<string, string>) => {
+        try {
+          const v = await fetch("/api/payments/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: p.orderId, ...resp }),
+          });
+          if (!v.ok) throw new Error();
+          setRzpPending(null);
+          setDone({ upi: "", wa: waLink(waText(p.orderId, d, `Paid online (Razorpay ${resp.razorpay_payment_id})`)), paid: { orderId: p.orderId, paymentId: resp.razorpay_payment_id } });
+          setStep("done");
+        } catch {
+          setPayErr(`We could not confirm the payment yet. If money was debited it will be confirmed automatically. Your order ID is ${p.orderId}.`);
+        } finally {
+          setSaving(false);
+        }
+      },
+      modal: {
+        ondismiss: () => {
+          setSaving(false);
+          setPayErr((cur) => cur || "Payment was not completed. You can try again.");
+        },
+      },
+    });
+    rzp.on("payment.failed", (resp: { error?: { description?: string } }) => {
+      setPayErr(`Payment failed${resp.error?.description ? `: ${resp.error.description}` : ""}. You can try again.`);
+    });
+    rzp.open();
   };
 
   const change = (id: string, d: number) => {
@@ -164,6 +273,15 @@ Payment: ${method}`;
             </fieldset>
             <fieldset className="co-pay">
               <legend>Payment method</legend>
+              {payOnline ? (
+                <label className={`co-opt${rzpOk ? "" : " off"}`}>
+                  <input type="radio" name="pay" value="razorpay" checked={pay === "razorpay" && rzpOk} disabled={!rzpOk} onChange={() => setPay("razorpay")} />
+                  <span>
+                    <b>Pay online</b>
+                    <small>UPI, cards, net banking or wallets, secured by Razorpay · {inr(total)}</small>
+                  </span>
+                </label>
+              ) : null}
               {CONFIG.upi ? (
                 <label className={`co-opt${upiOk ? "" : " off"}`}>
                   <input type="radio" name="pay" value="upi" checked={pay === "upi"} disabled={!upiOk} onChange={() => setPay("upi")} />
@@ -174,7 +292,7 @@ Payment: ${method}`;
                 </label>
               ) : null}
               <label className="co-opt">
-                <input type="radio" name="pay" value="whatsapp" checked={pay === "whatsapp" || !CONFIG.upi} onChange={() => setPay("whatsapp")} />
+                <input type="radio" name="pay" value="whatsapp" checked={pay === "whatsapp" || (pay === "upi" && !CONFIG.upi) || (pay === "razorpay" && !rzpOk)} onChange={() => setPay("whatsapp")} />
                 <span>
                   <b>Pay after confirmation</b>
                   <small>We confirm your order and share payment details on WhatsApp</small>
@@ -199,7 +317,12 @@ Payment: ${method}`;
           </form>
         ) : step === "done" && done ? (
           <div className="checkout co-done">
-            <p>
+            {done.paid ? (
+              <p className="co-paid" role="status">
+                <b>Payment received. Thank you!</b> Your order <b>{done.paid.orderId}</b> is placed and paid (payment ID {done.paid.paymentId}). We&apos;ll contact you on WhatsApp about delivery.
+              </p>
+            ) : null}
+            <p hidden={!!done.paid}>
               <b>Thank you!</b> {done.upi ? "Complete the UPI payment in your UPI app, then send us your order on WhatsApp so we can confirm delivery." : "Your order details are ready in WhatsApp. Press send and our team will confirm delivery and payment."}
             </p>
             {done.upi ? (
@@ -208,8 +331,8 @@ Payment: ${method}`;
               </a>
             ) : null}
             {done.wa ? (
-              <a className={`btn ${done.upi ? "btn-outline" : "btn-solid"}`} href={done.wa} target="_blank" rel="noopener">
-                {done.upi ? "Send order on WhatsApp" : "Open WhatsApp again"}
+              <a className={`btn ${done.upi || done.paid ? "btn-outline" : "btn-solid"}`} href={done.wa} target="_blank" rel="noopener">
+                {done.paid ? "Send order details on WhatsApp (optional)" : done.upi ? "Send order on WhatsApp" : "Open WhatsApp again"}
               </a>
             ) : null}
             <button
@@ -352,10 +475,15 @@ Payment: ${method}`;
           ) : null}
           {lines.length && step === "checkout" ? (
             <>
-              <button className="btn btn-solid" type="submit" form="checkoutForm" disabled={saving || pinRes.status === "no" || (!waLink() && !(pay === "upi" && upiOk))}>
-                {saving ? "Placing order…" : pay === "upi" && upiOk ? `Pay ${inr(total)} with UPI` : "Place Order"}
+              {payErr ? (
+                <p className="co-err" role="alert">
+                  {payErr}
+                </p>
+              ) : null}
+              <button className="btn btn-solid" type="submit" form="checkoutForm" disabled={saving || pinRes.status === "no" || (!waLink() && !(pay === "upi" && upiOk) && !(pay === "razorpay" && rzpOk))}>
+                {saving ? (pay === "razorpay" && rzpOk ? "Opening secure payment…" : "Placing order…") : pay === "razorpay" && rzpOk ? `Pay ${inr(total)} securely` : pay === "upi" && upiOk ? `Pay ${inr(total)} with UPI` : "Place Order"}
               </button>
-              <small>{pay === "upi" && upiOk ? "Your UPI app opens with the amount filled in." : "Your order opens in WhatsApp to confirm. Payment details are shared there."}</small>
+              <small>{pay === "razorpay" && rzpOk ? "Secure payment by Razorpay. Delivery charge, if any, is confirmed on WhatsApp." : pay === "upi" && upiOk ? "Your UPI app opens with the amount filled in." : "Your order opens in WhatsApp to confirm. Payment details are shared there."}</small>
             </>
           ) : null}
         </div>

@@ -15,6 +15,8 @@ type Ctx = {
   /** Live product list (from the admin-managed store). */
   products: Product[];
   items: Record<string, number>;
+  /** Razorpay online payment is configured (server env keys set). */
+  payOnline: boolean;
   /** Dressings offered by the shop (admin-managed). */
   dressings: Dressing[];
   /** Choose / un-choose a dressing for a cart line. */
@@ -44,7 +46,7 @@ export const useApp = () => {
   return c;
 };
 
-export default function Providers({ children, products, dressings }: { children: ReactNode; products: Product[]; dressings: Dressing[] }) {
+export default function Providers({ children, products, dressings, payOnline = false }: { children: ReactNode; products: Product[]; dressings: Dressing[]; payOnline?: boolean }) {
   const router = useRouter();
   const [items, setItems] = useState<Record<string, number>>({});
   const [extras, setExtras] = useState<Record<string, string[]>>({});
@@ -236,6 +238,7 @@ export default function Providers({ children, products, dressings }: { children:
     count,
     total,
     savedPin,
+    payOnline,
     dressings,
     toggleExtra,
     add,

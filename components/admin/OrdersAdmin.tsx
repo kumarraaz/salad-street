@@ -15,7 +15,9 @@ export const waNumber = (phone: string) => {
   return d.length === 10 ? `91${d}` : d;
 };
 
-export default function OrdersAdmin({ orders, waClicks, initial }: { orders: Order[]; waClicks: WaClick[]; initial: string }) {
+const PAY_LABEL = { paid: "Paid online", pending: "Payment pending", failed: "Payment failed" } as const;
+
+export default function OrdersAdmin({ orders, waClicks, initial, rzp }: { orders: Order[]; waClicks: WaClick[]; initial: string; rzp?: { mode: "test" | "live" | "off"; webhook: boolean } }) {
   const router = useRouter();
   const [filter, setFilter] = useState(initial);
   const [msg, setMsg] = useState("");
@@ -33,6 +35,13 @@ export default function OrdersAdmin({ orders, waClicks, initial }: { orders: Ord
       <h1 className="adm-h1">
         <Icon k="cart" size={24} /> Orders
       </h1>
+      {rzp ? (
+        <p className={`adm-rzp ${rzp.mode}`}>
+          Online payments (Razorpay):{" "}
+          <b>{rzp.mode === "live" ? "Live" : rzp.mode === "test" ? "Test mode (no real money)" : "Not set up"}</b>
+          {rzp.mode !== "off" && !rzp.webhook ? " · webhook secret not set" : ""}
+        </p>
+      ) : null}
       <div className="adm-tabs" role="tablist" aria-label="Filter orders">
         {["all", ...STATUSES].map((s) => (
           <button key={s} type="button" role="tab" aria-selected={filter === s} onClick={() => setFilter(s)}>
@@ -129,6 +138,14 @@ export default function OrdersAdmin({ orders, waClicks, initial }: { orders: Ord
                     ) : null}
                     <br />
                     <small>{o.payment}</small>
+                    {o.pay ? (
+                      <>
+                        <br />
+                        <span className={`adm-pay ${o.pay.status}`}>{PAY_LABEL[o.pay.status]}</span>
+                        {o.pay.paymentId ? <small> {o.pay.paymentId}{o.pay.method ? ` · ${o.pay.method}` : ""}</small> : null}
+                        {o.pay.status === "failed" && o.pay.error ? <small> {o.pay.error}</small> : null}
+                      </>
+                    ) : null}
                   </p>
                 </div>
                 <div>

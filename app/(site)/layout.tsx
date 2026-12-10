@@ -8,6 +8,7 @@ import Motion from "@/components/Motion";
 import MobileBar from "@/components/MobileBar";
 import { CONFIG } from "@/lib/data";
 import { getDressings, getProducts } from "@/lib/store";
+import { razorpayEnabled } from "@/lib/razorpay";
 
 /* Products are edited in the admin, so the public site reads them on every request. */
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ function Marquee() {
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [products, dressings] = await Promise.all([getProducts(), getDressings()]);
   return (
-    <Providers products={products} dressings={dressings}>
+    <Providers products={products} dressings={dressings} payOnline={razorpayEnabled()}>
       <SvgSprite />
       <a className="skip" href="#app" id="skipLink">
         Skip to content
