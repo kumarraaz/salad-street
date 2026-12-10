@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { BLOCKED_DATES, CONFIG, DELIVERY_SLOTS, baseId, inr, orderText, waLink, priceText } from "@/lib/data";
+import { BLOCKED_DATES, CONFIG, DELIVERY_SLOTS, MIN_ORDER, baseId, inStock, inr, orderText, waLink, priceText } from "@/lib/data";
 import { Icon } from "./ui";
 import Media from "./Media";
 import { PinMsg } from "./PinCheck";
@@ -23,7 +23,14 @@ function deliveryDays() {
 }
 
 export function CartDrawer() {
-  const { lines, count, total, set, items, closeCart, dressings, toggleExtra, savedPin } = useApp();
+  const { lines, count, total, set, items, closeCart, dressings, toggleExtra, savedPin, add, products } = useApp();
+  /* Minimum order: below MIN_ORDER the customer cannot proceed to checkout. */
+  const [tried, setTried] = useState(false);
+  const belowMin = lines.length > 0 && total < MIN_ORDER;
+  const showMin = tried && belowMin;
+  /* "You may also like": in-stock products that are not in the cart yet. */
+  const inCart = new Set(lines.map((l) => baseId(l.p.id)));
+  const more = products.filter((p) => inStock(p) && p.price != null && !inCart.has(p.id)).slice(0, 8);
   const [step, setStep] = useState<"cart" | "checkout" | "done">("cart");
   const [pay, setPay] = useState<"upi" | "whatsapp">(CONFIG.upi ? "upi" : "whatsapp");
   const [done, setDone] = useState<{ upi: string; wa: string } | null>(null);
@@ -46,7 +53,7 @@ export function CartDrawer() {
     e.preventDefault();
     if (saving) return;
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    if (!date || !slot || !pinOk) return; // native validation already blocks this; belt and braces
+    if (!date || !slot || !pinOk || total < MIN_ORDER) return; // native validation already blocks this; belt and braces
     const method = pay === "upi" && upiOk ? "UPI (online)" : "Pay after confirmation on WhatsApp";
     const useUpi = pay === "upi" && upiOk;
     // Open the WhatsApp tab now, while we still have the click (pop-up blockers), and fill it in after saving.
@@ -272,6 +279,29 @@ Payment: ${method}`;
                 </div>
               </li>
             ))}
+            {more.length ? (
+              <li className="ci-more">
+                <h3>You may also like</h3>
+                <div className="ci-rail">
+                  {more.map((p) => (
+                    <div className="ci-rec" key={p.id}>
+                      <div className="ci-rec-img" style={p.tint ? ({ "--tint": p.tint } as React.CSSProperties) : undefined}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={p.pack || p.img} alt={p.name} width={300} height={240} loading="lazy" decoding="async" />
+                      </div>
+                      <b>{p.name}</b>
+                      <small>
+                        {priceText(p)}
+                        {p.weight ? ` · ${p.weight}` : ""}
+                      </small>
+                      <button type="button" className="btn btn-outline btn-sm" aria-label={`Add ${p.name} to cart`} onClick={() => add(p.id)}>
+                        + Add
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </li>
+            ) : null}
           </ul>
         ) : (
           <div className="cart-list">
@@ -297,10 +327,27 @@ Payment: ${method}`;
           {lines.some((l) => l.p.price == null) ? <small>Prices for some items are on request and will be confirmed with your order.</small> : null}
           {lines.length && step === "cart" ? (
             <>
-              <button className="btn btn-solid" type="button" onClick={() => setStep("checkout")}>
+              {showMin ? (
+                <div className="co-min" role="alert">
+                  <b>Minimum order value is ₹{MIN_ORDER}.</b>
+                  <span>Add ₹{(MIN_ORDER - total).toFixed(2).replace(/\.00$/, "")} more to proceed to checkout.</span>
+                </div>
+              ) : null}
+              <button
+                className="btn btn-solid"
+                type="button"
+                onClick={() => {
+                  if (belowMin) {
+                    setTried(true);
+                    return;
+                  }
+                  setTried(false);
+                  setStep("checkout");
+                }}
+              >
                 Proceed to Checkout
               </button>
-              <small>Delivering in Delhi NCR only.</small>
+              <small>Delivering in Delhi NCR only · Minimum order ₹{MIN_ORDER}.</small>
             </>
           ) : null}
           {lines.length && step === "checkout" ? (

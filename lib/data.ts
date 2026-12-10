@@ -15,7 +15,7 @@ export const CONFIG = {
   social: { instagram: "", youtube: "", facebook: "", linkedin: "" } as Record<string, string>,
   fssai: "", // FSSAI licence number
   city: "Delhi NCR", // city / delivery areas, e.g. "Greater Noida & Noida"
-  minOrder: "", // e.g. "₹299"
+  minOrder: "₹499", // shown above the products; the cart enforces MIN_ORDER
   deliveryFee: "", // e.g. "Free above ₹499"
   deliveryDays: "", // e.g. "Mon–Sat"
   payment: "", // e.g. "UPI / Cash on delivery"
@@ -31,12 +31,19 @@ import { BLOG_IMG, WHY_IMG } from "./media";
 
 /* ============================ DATA ================================== */
 export type Category = { id: string; name: string; img: string };
-/* Only categories that contain the 7 approved products. */
+/* Category list from the client ("Product Category Wise"). The site only lists a category once it has a product
+   (see categoriesWithProducts); add products to the empty ones from the admin. Image = fallback tile photo. */
 export const CATEGORIES: Category[] = [
+  { id: "leafy-greens", name: "Leafy Greens", img: "/images/leafy/baby-spinach.png" },
   { id: "salad-greens", name: "Salad Greens", img: "/images/leafy/salad-leaves-mix.png" },
+  { id: "lettuce", name: "Lettuce", img: "/images/leafy/lettuce-mix.png" },
   { id: "herbs", name: "Herbs", img: "/images/leafy/italian-basil.png" },
+  { id: "salad-vegetables", name: "Salad Vegetables", img: "/images/leafy/salad-leaves-mix.png" },
   { id: "microgreens", name: "Microgreens", img: "/images/leafy/microgreens.png" },
+  { id: "seasonal-greens", name: "Seasonal Greens", img: "/images/leafy/baby-spinach.png" },
 ];
+/** Categories that have at least one product (empty ones stay hidden on the public site). */
+export const categoriesWithProducts = (list: { cat: string }[]) => CATEGORIES.filter((c) => list.some((p) => p.cat === c.id));
 
 /* ============================ PRODUCTS ==============================
    ONLY these 7 products are sold. Prices and pack weights have NOT been confirmed yet,
@@ -82,8 +89,8 @@ const TINT: Record<string, string> = {
 export const PRODUCTS: Product[] = (<Product[]>[
   { id: "rocket-leaves", name: "Rocket Leaves", hi: "", weight: "100 g", price: 120, cat: "salad-greens", home: true, img: "/images/leafy/rocket.png", note: "Peppery, crisp leaves", pack: "/images/packs/rocket-leaves.webp" },
   { id: "italian-basil", name: "Italian Basil", hi: "", weight: "100 g", price: 140, cat: "herbs", home: true, img: "/images/leafy/italian-basil.png", note: "Sweet, aromatic herb", pack: "/images/packs/italian-basil.webp" },
-  { id: "lettuce-mix", name: "Lettuce Mix", hi: "", weight: "200 g", price: 299, cat: "salad-greens", home: true, img: "/images/leafy/lettuce-mix.png", note: "Soft and crunchy lettuces", pack: "/images/packs/lettuce-mix.webp" },
-  { id: "baby-spinach", name: "Baby Spinach", hi: "", weight: "200 g", price: 200, cat: "salad-greens", home: true, img: "/images/leafy/baby-spinach.png", note: "Tender, mild leaves", pack: "/images/packs/baby-spinach.webp" },
+  { id: "lettuce-mix", name: "Lettuce Mix", hi: "", weight: "200 g", price: 299, cat: "lettuce", home: true, img: "/images/leafy/lettuce-mix.png", note: "Soft and crunchy lettuces", pack: "/images/packs/lettuce-mix.webp" },
+  { id: "baby-spinach", name: "Baby Spinach", hi: "", weight: "200 g", price: 200, cat: "leafy-greens", home: true, img: "/images/leafy/baby-spinach.png", note: "Tender, mild leaves", pack: "/images/packs/baby-spinach.webp" },
   { id: "salad-leaves-mix", name: "Salad Leaves Mix", hi: "", weight: "150 g", price: 200, cat: "salad-greens", home: true, img: "/images/leafy/salad-leaves-mix.png", note: "Red and green salad leaves", pack: "/images/packs/salad-leaves-mix-150g.webp", badge: "Most Selling", dressing: true, variants: [{ key: "200g", weight: "200 g", price: 299, pack: "/images/packs/salad-leaves-mix-200g.webp" }] },
   { id: "mint", name: "Mint", hi: "", weight: "100 g", price: 70, cat: "herbs", home: true, img: "/images/leafy/mint.png", note: "Cool, fresh aroma", pack: "/images/packs/mint.webp" },
   { id: "microgreens", name: "Microgreens", hi: "", weight: "50 g", price: 150, cat: "microgreens", home: true, img: "/images/leafy/microgreens.png", note: "Tiny, tender shoots", pack: "/images/packs/microgreens.webp" },
@@ -165,6 +172,9 @@ export const NAV = [
   { label: "Recipes", href: "/recipes", dd: false },
   { label: "Contact Us", href: "/contact", dd: false },
 ];
+
+/** Minimum order value (₹) to check out. */
+export const MIN_ORDER = 499;
 
 /* ============================ HELPERS =============================== */
 export const inr = (n: number) => "₹ " + Number(n).toFixed(2);

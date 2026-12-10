@@ -5,7 +5,7 @@ import { Decor, Icon, SecTitle } from "./ui";
 
 export const VISION = {
   title: "Making Healthy Living a Part of Every Home.",
-  text: "At Salad Street Farms, our vision is to create a healthier future by making fresh, clean and residue-free food and vegetables accessible to everyone.",
+  text: "At Salad Street Farms, our vision is to create a healthier future by making fresh, clean and healthy vegetables accessible to everyone.",
   more: [
     "In today's fast-paced world, finding fresh and trustworthy food has become increasingly challenging. We believe that eating healthy should not be a luxury; it should be an everyday choice that everyone can afford.",
     "We envision a world where every family has access to fresh, nutritious and responsibly grown vegetables, making healthy eating a simple and natural part of everyday life.",
@@ -15,7 +15,7 @@ export const VISION = {
 
 export const MISSION = {
   title: "From Our Farm to Your Table – Freshness You Can Trust.",
-  text: "Our mission is to make fresh, residue-free vegetables available to households at affordable prices without compromising on quality and freshness.",
+  text: "Our mission is to bring fresh, clean and healthy vegetables to every household at fair and reasonable prices, without compromising on quality or freshness.",
   more: [
     "Based in Greater Noida, Salad Street Farms is committed to growing fresh and crisp responsibly grown vegetables using modern hydroponic farming techniques.",
   ],

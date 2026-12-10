@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
-import { CATEGORIES, NAV } from "@/lib/data";
+import { NAV, categoriesWithProducts } from "@/lib/data";
 import { Icon, Logo } from "./ui";
 import { useApp } from "./Providers";
 
 export default function Header() {
   const pathname = usePathname() || "/";
-  const { count, openCart } = useApp();
+  const { count, openCart, products } = useApp();
+  const cats = categoriesWithProducts(products);
   const [ddOpen, setDdOpen] = useState(false);
   const [mOpen, setMOpen] = useState(false);
 
@@ -64,7 +65,7 @@ export default function Header() {
                 </button>
                 <div className="dd-menu">
                   <Link href="/products">All Products</Link>
-                  {CATEGORIES.map((c) => (
+                  {cats.map((c) => (
                     <Link key={c.id} href={`/products?cat=${c.id}`}>
                       {c.name}
                     </Link>
@@ -130,7 +131,7 @@ export default function Header() {
             </Link>
             {n.dd ? (
               <div className="m-sub">
-                {CATEGORIES.map((c) => (
+                {cats.map((c) => (
                   <Link key={c.id} className="m-link" href={`/products?cat=${c.id}`}>
                     {c.name}
                   </Link>
