@@ -2,7 +2,8 @@ import { clientIp, rateLimit, sameOrigin } from "@/lib/auth";
 import { bad, json, phoneOk, str } from "@/lib/api";
 import { MIN_ORDER, cartProduct, inStock } from "@/lib/data";
 import { checkPin, deliveryNote } from "@/lib/delivery";
-import { getDressings, getProducts, newId, writeStore, type OrderLine } from "@/lib/store";
+import { getDressings, getProducts, newId, writeStore, type OnlinePay, type OrderLine } from "@/lib/store";
+import { createRazorpayOrder, razorpayEnabled, razorpayKeyId } from "@/lib/razorpay";
 
 /** Checkout saves the order here (for the admin), then the customer sends it on WhatsApp.
     Prices are taken from the server's product list, never from the browser. */
@@ -34,19 +35,40 @@ export async function POST(req: Request) {
   if (total < MIN_ORDER) return bad(`Minimum order value is ₹${MIN_ORDER}. Add ₹${(MIN_ORDER - total).toFixed(2)} more to place your order.`);
   delivery.charge = deliveryNote(pin);
 
+  const id = newId("SS");
+  /* Online payment: create the Razorpay order on the server, for the server-computed total (never a browser amount). */
+  let pay: OnlinePay | undefined;
+  const online = b.payment === "razorpay";
+  if (online) {
+    if (!razorpayEnabled()) return bad("Online payment is not available right now. Please choose Pay after confirmation.", 503);
+    try {
+      const r = await createRazorpayOrder(total, id, { order: id, customer: customer.name, phone: customer.phone });
+      pay = { provider: "razorpay", rzpOrderId: r.id, amount: total, status: "pending" };
+    } catch (e) {
+      console.error("[razorpay] order create failed:", (e as Error).message);
+      return bad("Could not start the online payment. Please try again, or choose Pay after confirmation.", 502);
+    }
+  }
+
   const order = await writeStore((s) => {
     const o = {
-      id: newId("SS"),
+      id,
       createdAt: new Date().toISOString(),
       status: "new" as const,
       customer,
       delivery,
-      payment: str(b.payment, 60) || "Pay after confirmation",
+      payment: online ? "Online (Razorpay)" : str(b.payment, 60) || "Pay after confirmation",
       lines,
       total,
+      ...(pay ? { pay } : {}),
     };
     s.orders.unshift(o);
     return o;
   });
-  return json({ ok: true, id: order.id, total });
+  return json({
+    ok: true,
+    id: order.id,
+    total,
+    ...(pay ? { razorpay: { keyId: razorpayKeyId(), orderId: pay.rzpOrderId, amount: Math.round(total * 100), currency: "INR" } } : {}),
+  });
 }

@@ -1492,3 +1492,7 @@ section.bg-s{background:var(--bg-sage)}
 
 /* Coming Soon tiles: show the whole photo (contain, not cover) with a margin, so it is never cut at the tile edge on phones */
 .nw-card .pk-img .pk-photo{object-fit:contain;padding:9%}
+
+/* Razorpay checkout states */
+.co-err{margin:0;padding:10px 12px;border-radius:10px;background:#FDECEA;color:#8E1B1B;font-size:13.5px;line-height:1.4}
+.co-paid{margin:0 0 4px;padding:12px 14px;border-radius:12px;background:#E8F5E9;color:#1B5E20;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
