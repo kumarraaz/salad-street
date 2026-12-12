@@ -68,4 +68,9 @@ export function rateLimit(key: string, max: number, windowMs: number) {
   if (hits.size > 5000) hits.clear();
   return list.length <= max;
 }
-export const clientIp = (req: Request) => (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
+/* Client IP for rate limits. The LAST X-Forwarded-For entry is the one added by our own proxy (Coolify/Traefik);
+   earlier entries are whatever the client sent, so trusting the first one let anyone dodge the login limit by faking it. */
+export const clientIp = (req: Request) => {
+  const xff = (req.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return xff[xff.length - 1] || req.headers.get("x-real-ip") || "local";
+};
