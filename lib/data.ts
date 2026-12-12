@@ -41,6 +41,7 @@ export const CATEGORIES: Category[] = [
   { id: "salad-vegetables", name: "Salad Vegetables", img: "/images/leafy/salad-leaves-mix.png" },
   { id: "microgreens", name: "Microgreens", img: "/images/leafy/microgreens.png" },
   { id: "seasonal-greens", name: "Seasonal Greens", img: "/images/leafy/baby-spinach.png" },
+  { id: "dressings", name: "Dressings", img: "/images/leafy/salad-leaves-mix.png" },
 ];
 /** Categories that have at least one product (empty ones stay hidden on the public site). */
 export const categoriesWithProducts = (list: { cat: string }[]) => CATEGORIES.filter((c) => list.some((p) => p.cat === c.id));
