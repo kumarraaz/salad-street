@@ -1503,3 +1503,7 @@ section.bg-s{background:var(--bg-sage)}
 .ci-pin input{box-sizing:border-box;width:9.5em;min-width:0;min-height:38px;padding:0 12px;border:1px solid #DCE3D8;border-radius:10px;background:#FBFCF9;font:inherit;font-weight:500;letter-spacing:.08em}
 .ci-pin input:focus{outline:none;border-color:#4B781E;box-shadow:0 0 0 3px rgba(124,194,74,.3)}
 .drawer-ft .pin-msg{margin:-4px 0 0}
+
+/* Checkout: fixed delivery window note (replaces the Morning / Evening choice) */
+.co-window{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#F1F8EA;border:1px solid #CFE3BE;color:#104312;font-size:14px;font-weight:600;line-height:1.45}
+.co-window .ico,.co-window svg{flex:none;margin-top:1px;color:#3A7D1E}
