@@ -257,4 +257,5 @@ export const COMING_SOON: SoonItem[] = [
    Dates customers cannot reserve at checkout (holidays, farm closures), as "YYYY-MM-DD".
    Sundays are always closed. */
 export const BLOCKED_DATES: string[] = [];
-export const DELIVERY_SLOTS = ["Morning", "Evening"] as const;
+/** Delivery window: harvested fresh every morning, delivered the same day in this window (no slot choice at checkout). */
+export const DELIVERY_WINDOW = "2 PM–7 PM";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { BLOCKED_DATES, CONFIG, DELIVERY_SLOTS, baseId, inStock, inr, orderText, waLink, priceText } from "@/lib/data";
+import { BLOCKED_DATES, CONFIG, DELIVERY_WINDOW, baseId, inStock, inr, orderText, waLink, priceText } from "@/lib/data";
 import { Icon } from "./ui";
 import Media from "./Media";
 import { PinMsg } from "./PinCheck";
@@ -69,7 +69,7 @@ export function CartDrawer() {
   /* A Razorpay order already created for this exact cart: reused if the customer retries, so no duplicate orders. */
   const [rzpPending, setRzpPending] = useState<{ sig: string; orderId: string; rz: { keyId: string; orderId: string; amount: number; currency: string } } | null>(null);
   const [date, setDate] = useState("");
-  const [slot, setSlot] = useState("");
+  const slot = DELIVERY_WINDOW; // one fixed delivery window, shown as text at checkout
   const days = step === "checkout" ? deliveryDays() : [];
   const dateText = date ? `${days.find((x) => x.key === date)?.label ?? date}${slot ? ` · ${slot}` : ""}` : "";
   const priced = lines.length > 0 && lines.every((l) => l.p.price != null);
@@ -271,14 +271,10 @@ Payment: ${method}`;
                   </label>
                 ))}
               </div>
-              <div className="co-slots" role="radiogroup" aria-label="Time slot">
-                {DELIVERY_SLOTS.map((s) => (
-                  <label key={s} className="co-day">
-                    <input type="radio" name="slot" value={s} required checked={slot === s} onChange={() => setSlot(s)} />
-                    <span>{s}</span>
-                  </label>
-                ))}
-              </div>
+              <p className="co-window">
+                <Icon k="clock" size={18} />
+                <span>Harvested Fresh what you order every Morning, Delivered to Your Doorstep Between 2 PM–7 PM on Your Selected Day.</span>
+              </p>
               <small className="co-hint">Sundays are closed.</small>
             </fieldset>
             <fieldset className="co-pay">
@@ -312,7 +308,7 @@ Payment: ${method}`;
             <div className="co-sum">
               <div className="co-when">
                 <span>Delivery</span>
-                <span>{dateText || "Choose a date and slot"}</span>
+                <span>{dateText || "Choose a delivery date"}</span>
               </div>
               {lines.map(({ p, q, extras, lineTotal }) => (
                 <div key={p.id}>
