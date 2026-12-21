@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { BLOCKED_DATES, CONFIG, DELIVERY_SLOTS, MIN_ORDER, baseId, inStock, inr, orderText, waLink, priceText } from "@/lib/data";
+import { BLOCKED_DATES, CONFIG, DELIVERY_SLOTS, baseId, inStock, inr, orderText, waLink, priceText } from "@/lib/data";
 import { Icon } from "./ui";
 import Media from "./Media";
 import { PinMsg } from "./PinCheck";
-import { checkPin, deliveryNote } from "@/lib/delivery";
+import { checkPin, deliveryNote, minOrderFor } from "@/lib/delivery";
 import { useApp } from "./Providers";
 
 /* Razorpay Checkout script, loaded only when the customer chooses to pay online. */
@@ -49,10 +49,15 @@ function deliveryDays() {
 }
 
 export function CartDrawer() {
-  const { lines, count, total, set, items, closeCart, dressings, toggleExtra, savedPin, add, products, payOnline } = useApp();
-  /* Minimum order: below MIN_ORDER the customer cannot proceed to checkout. */
+  const { lines, count, total, set, items, closeCart, dressings, toggleExtra, savedPin, savePin, add, products, payOnline } = useApp();
+  /* Minimum order: depends on the customer's pin code (₹299 in Noida, Greater Noida, Ghaziabad; otherwise MIN_ORDER).
+     The cart uses the pin code checked in the Add to Cart popup; checkout re-checks with the pin code typed there. */
+  const [cartPin, setCartPin] = useState("");
+  useEffect(() => setCartPin(savedPin), [savedPin]);
+  const cartPinRes = checkPin(cartPin);
+  const minOrd = minOrderFor(cartPinRes.status === "ok" ? cartPinRes : checkPin(savedPin));
   const [tried, setTried] = useState(false);
-  const belowMin = lines.length > 0 && total < MIN_ORDER;
+  const belowMin = lines.length > 0 && total < minOrd;
   const showMin = tried && belowMin;
   /* "You may also like": in-stock products that are not in the cart yet. */
   const inCart = new Set(lines.map((l) => baseId(l.p.id)));
@@ -74,7 +79,7 @@ export function CartDrawer() {
   const [pin, setPin] = useState("");
   // The pin code checked in the Add to Cart popup is pre-filled at checkout.
   useEffect(() => {
-    if (savedPin) setPin((cur) => cur || savedPin);
+    if (savedPin) setPin(savedPin);
   }, [savedPin]);
   const pinRes = checkPin(pin);
   const pinOk = pinRes.status === "ok";
@@ -83,7 +88,12 @@ export function CartDrawer() {
     e.preventDefault();
     if (saving) return;
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    if (!date || !slot || !pinOk || total < MIN_ORDER) return; // native validation already blocks this; belt and braces
+    if (!date || !slot || !pinOk) return; // native validation already blocks this; belt and braces
+    const need = minOrderFor(pinRes);
+    if (total < need) {
+      setPayErr(`Minimum order value for ${pinRes.area} is ₹${need}. Add ₹${(need - total).toFixed(2).replace(/\.00$/, "")} more to place your order.`);
+      return;
+    }
     if (pay === "razorpay" && rzpOk) return payOnlineNow(d);
     const method = pay === "upi" && upiOk ? "UPI (online)" : "Pay after confirmation on WhatsApp";
     const useUpi = pay === "upi" && upiOk;
@@ -450,10 +460,29 @@ Payment: ${method}`;
           {lines.some((l) => l.p.price == null) ? <small>Prices for some items are on request and will be confirmed with your order.</small> : null}
           {lines.length && step === "cart" ? (
             <>
+              <label className="ci-pin">
+                <span>
+                  <Icon k="pin" size={15} /> Delivery pin code
+                </span>
+                <input
+                  value={cartPin}
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/\D/g, "").slice(0, 6);
+                    setCartPin(v);
+                    savePin(v); // saved only when deliverable
+                  }}
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="Enter pin code"
+                  aria-label="Delivery pin code"
+                  autoComplete="postal-code"
+                />
+              </label>
+              <PinMsg r={cartPinRes} />
               {showMin ? (
                 <div className="co-min" role="alert">
-                  <b>Minimum order value is ₹{MIN_ORDER}.</b>
-                  <span>Add ₹{(MIN_ORDER - total).toFixed(2).replace(/\.00$/, "")} more to proceed to checkout.</span>
+                  <b>Minimum order value is ₹{minOrd}.</b>
+                  <span>Add ₹{(minOrd - total).toFixed(2).replace(/\.00$/, "")} more to proceed to checkout.</span>
                 </div>
               ) : null}
               <button
@@ -470,7 +499,7 @@ Payment: ${method}`;
               >
                 Proceed to Checkout
               </button>
-              <small>Delivering in Delhi NCR only · Minimum order ₹{MIN_ORDER}.</small>
+              <small>Delivering in Delhi NCR only · Minimum order ₹{minOrd}{minOrd === 299 ? "" : " (₹299 in Noida, Greater Noida & Ghaziabad)"}.</small>
             </>
           ) : null}
           {lines.length && step === "checkout" ? (

@@ -15,7 +15,7 @@ export const CONFIG = {
   social: { instagram: "", youtube: "", facebook: "", linkedin: "" } as Record<string, string>,
   fssai: "", // FSSAI licence number
   city: "Delhi NCR", // city / delivery areas, e.g. "Greater Noida & Noida"
-  minOrder: "₹499", // shown above the products; the cart enforces MIN_ORDER
+  minOrder: "₹499 (₹299 in Noida, Greater Noida & Ghaziabad)", // shown above the products; the cart enforces it per pin code
   deliveryFee: "", // e.g. "Free above ₹499"
   deliveryDays: "", // e.g. "Mon–Sat"
   payment: "", // e.g. "UPI / Cash on delivery"
@@ -174,7 +174,7 @@ export const NAV = [
   { label: "Contact Us", href: "/contact", dd: false },
 ];
 
-/** Minimum order value (₹) to check out. */
+/** Minimum order value (₹) to check out; areas in lib/delivery.ts can set a lower one (Noida, Greater Noida, Ghaziabad: ₹299). */
 export const MIN_ORDER = 499;
 
 /* ============================ HELPERS =============================== */

@@ -1496,3 +1496,10 @@ section.bg-s{background:var(--bg-sage)}
 /* Razorpay checkout states */
 .co-err{margin:0;padding:10px 12px;border-radius:10px;background:#FDECEA;color:#8E1B1B;font-size:13.5px;line-height:1.4}
 .co-paid{margin:0 0 4px;padding:12px 14px;border-radius:12px;background:#E8F5E9;color:#1B5E20;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+
+/* Cart: delivery pin code box (sets the minimum order for the area) */
+.ci-pin{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:#104312}
+.ci-pin span{display:inline-flex;align-items:center;gap:6px}
+.ci-pin input{box-sizing:border-box;width:9.5em;min-width:0;min-height:38px;padding:0 12px;border:1px solid #DCE3D8;border-radius:10px;background:#FBFCF9;font:inherit;font-weight:500;letter-spacing:.08em}
+.ci-pin input:focus{outline:none;border-color:#4B781E;box-shadow:0 0 0 3px rgba(124,194,74,.3)}
+.drawer-ft .pin-msg{margin:-4px 0 0}

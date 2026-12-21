@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { checkPin, type PinResult } from "@/lib/delivery";
+import { checkPin, minOrderFor, type PinResult } from "@/lib/delivery";
 import { Icon } from "./ui";
 
 /** Message for a pin code result. */
@@ -16,7 +16,7 @@ export function PinMsg({ r }: { r: PinResult }) {
     );
   return (
     <p className="pin-msg ok" role="status">
-      <Icon k="check" size={15} /> We deliver to {r.area}. Delivery charge is confirmed on WhatsApp.
+      <Icon k="check" size={15} /> Yes, we deliver to {r.area} with a minimum order amount of Rs.{minOrderFor(r)}
     </p>
   );
 }

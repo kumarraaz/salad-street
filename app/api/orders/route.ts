@@ -1,7 +1,7 @@
 import { clientIp, rateLimit, sameOrigin } from "@/lib/auth";
 import { bad, json, phoneOk, str } from "@/lib/api";
-import { MIN_ORDER, cartProduct, inStock } from "@/lib/data";
-import { checkPin, deliveryNote } from "@/lib/delivery";
+import { cartProduct, inStock } from "@/lib/data";
+import { checkPin, deliveryNote, minOrderFor } from "@/lib/delivery";
 import { getDressings, getProducts, newId, writeStore, type OnlinePay, type OrderLine } from "@/lib/store";
 import { RazorpayError, createRazorpayOrder, razorpayEnabled, razorpayKeyId } from "@/lib/razorpay";
 
@@ -32,7 +32,8 @@ export async function POST(req: Request) {
   }
   if (!lines.length) return bad("Your cart is empty or the items are out of stock.");
   const total = lines.reduce((s, l) => s + (l.price + (l.extras || []).reduce((t, e) => t + e.price, 0)) * l.q, 0);
-  if (total < MIN_ORDER) return bad(`Minimum order value is ₹${MIN_ORDER}. Add ₹${(MIN_ORDER - total).toFixed(2)} more to place your order.`);
+  const minOrd = minOrderFor(pin); // ₹299 in Noida, Greater Noida, Ghaziabad; otherwise MIN_ORDER
+  if (total < minOrd) return bad(`Minimum order value for ${pin.area} is ₹${minOrd}. Add ₹${(minOrd - total).toFixed(2)} more to place your order.`);
   delivery.charge = deliveryNote(pin);
 
   const id = newId("SS");
