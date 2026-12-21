@@ -82,7 +82,7 @@ export default function Floating() {
     if (has("deliver", "delivery", "area", "pin", "location", "ship"))
       return (
         <>
-          We deliver only in Delhi NCR right now (Delhi, Gurugram, Noida, Greater Noida, Ghaziabad, Faridabad). Enter your pin code at checkout to check. Questions? Use the <Link href="/contact">enquiry form</Link>.
+          We deliver only in Delhi NCR right now (Delhi, Gurugram, Noida, Greater Noida, Ghaziabad, Faridabad). Minimum order is ₹299 in Noida, Greater Noida and Ghaziabad, and ₹499 elsewhere. Enter your pin code at checkout to check. Questions? Use the <Link href="/contact">enquiry form</Link>.
         </>
       );
     if (has("contact", "call", "phone", "whatsapp", "email", "address", "talk")) {

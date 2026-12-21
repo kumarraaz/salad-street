@@ -28,6 +28,8 @@ type Ctx = {
   add: (id: string, q?: number) => boolean;
   /** The customer's checked Delhi NCR pin code ("" until checked). */
   savedPin: string;
+  /** Save a deliverable pin code (from the cart's pin code box). */
+  savePin: (pin: string) => void;
   set: (id: string, q: number) => void;
   wish: string[];
   toggleWish: (id: string) => boolean;
@@ -85,6 +87,16 @@ export default function Providers({ children, products, dressings, payOnline = f
       persist(next);
       return next;
     });
+  }, []);
+
+  const savePin = useCallback((pin: string) => {
+    if (checkPin(pin).status !== "ok") return;
+    try {
+      localStorage.setItem("ss-pin", pin);
+    } catch {
+      /* ignore */
+    }
+    setSavedPin(pin);
   }, []);
 
   /** Add to cart, once we know the customer is in our delivery area (asked once, then remembered in this browser). */
@@ -238,6 +250,7 @@ export default function Providers({ children, products, dressings, payOnline = f
     count,
     total,
     savedPin,
+    savePin,
     payOnline,
     dressings,
     toggleExtra,
