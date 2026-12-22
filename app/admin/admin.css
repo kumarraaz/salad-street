@@ -1,5 +1,5 @@
 /* ===================== Admin panel ===================== */
-.adm{min-height:100vh;background:#F4F7F1;color:#1E2619;font-family:'Poppins',system-ui,sans-serif;font-size:14px}
+.adm{min-height:100vh;background:#F4F7F1;color:#1E2619;font-family:var(--font-poppins),'Poppins',system-ui,sans-serif;font-size:14px}
 .adm a{color:#104312}
 .adm-brand{font-weight:700;color:#104312;letter-spacing:.02em;margin:0 0 18px}
 .adm-shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}

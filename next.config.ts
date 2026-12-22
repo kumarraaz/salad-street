@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: SECURITY_HEADERS },
+      // Site photos: cached by browsers for a day, then refreshed in the background (replaced photos show within a day).
+      { source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       // Admin panel and its API: never indexed, never cached by shared caches.
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store" }] },
       { source: "/api/admin/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },

@@ -5,7 +5,8 @@ import { CONFIG, SLIDES } from "@/lib/data";
 import { Cta, Decor, Icon } from "./ui";
 
 const AUTOPLAY_MS = 4000;
-const url = (p: string) => `url("${p.startsWith("/") ? p : "/" + p}")`;
+const src = (p: string) => (p.startsWith("/") ? p : "/" + p);
+const url = (p: string) => `url("${src(p)}")`;
 
 export default function Hero() {
   const [i, setI] = useState(0);
@@ -73,6 +74,9 @@ export default function Hero() {
     >
       <Decor k="leaf" cls="hero-leaf" />
       <Decor k="leaf" cls="hero-leaf2" />
+      {/* LCP: the first banner is a CSS background, so the browser would find it late. Preload it (React puts these in <head>). */}
+      <link rel="preload" as="image" href={src(SLIDES[0].imgSm)} media="(max-width: 820px)" fetchPriority="high" />
+      <link rel="preload" as="image" href={src(SLIDES[0].img)} media="(min-width: 821px)" fetchPriority="high" />
       <div className="slides">
         {SLIDES.map((s, k) => {
           const H = (k ? "h2" : "h1") as ElementType;

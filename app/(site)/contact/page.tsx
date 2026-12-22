@@ -4,7 +4,11 @@ import { Icon, PageHero } from "@/components/ui";
 import { ContactRows } from "@/components/ContactRows";
 import { EnquiryForm } from "@/components/Enquiry";
 
-export const metadata: Metadata = { title: "Contact Us" };
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description: "Contact Salad Street Farms for orders, bulk enquiries and farm visits. WhatsApp +91 92113 88363 or email hello@saladstreet.in.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   const wa = waLink();

@@ -169,6 +169,7 @@ export default function Floating() {
       <button
         className="bot-launch"
         id="botLaunch"
+        aria-label="Open chat help"
         ref={launchRef}
         aria-expanded={open}
         aria-controls="chat"
