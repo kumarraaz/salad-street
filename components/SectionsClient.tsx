@@ -1,12 +1,70 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CONFIG } from "@/lib/data";
 import { Decor, Icon } from "./ui";
 
-/** Farm photo with a play icon. The video is only requested when the visitor presses play. */
-export function FarmPhotoVideo({ poster, video, alt }: { poster: string; video: string; alt: string }) {
+/** Farm video. With a YouTube id: YouTube's thumbnail first, then the video autoplays (muted, looping) once the section
+    is on screen (or on a tap of the play button; never automatically for visitors who prefer reduced motion).
+    Without one: the farm photo with a play button for the mp4. */
+export function FarmPhotoVideo({ poster, video, alt, youtube }: { poster: string; video: string; alt: string; youtube?: string }) {
   const [playing, setPlaying] = useState(false);
+  const [ready, setReady] = useState(false); // player loaded: fade it in over the thumbnail
+  const [thumb, setThumb] = useState(youtube ? `https://i.ytimg.com/vi/${youtube}/maxresdefault.jpg` : poster);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!youtube || !el || !("IntersectionObserver" in window)) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setPlaying(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [youtube]);
+
+  if (youtube) {
+    const src = `https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${youtube}&rel=0&modestbranding=1`;
+    return (
+      <div className="farm-media yt" ref={box}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={thumb}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          width={1280}
+          height={720}
+          // maxresdefault does not exist for every video: fall back to hqdefault, which always does
+          onError={() => setThumb(`https://i.ytimg.com/vi/${youtube}/hqdefault.jpg`)}
+        />
+        {playing ? (
+          <iframe
+            src={src}
+            title="Inside a Modern Hydroponic Polyhouse Farm in India - Salad Street Farms Tour"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            className={ready ? "on" : ""}
+            onLoad={() => setTimeout(() => setReady(true), 400)}
+          />
+        ) : (
+          <button className="play" type="button" onClick={() => setPlaying(true)} aria-label="Play farm video">
+            <Icon k="play" size={30} />
+          </button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="farm-media">
       {playing ? (

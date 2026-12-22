@@ -1507,3 +1507,13 @@ section.bg-s{background:var(--bg-sage)}
 /* Checkout: fixed delivery window note (replaces the Morning / Evening choice) */
 .co-window{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#F1F8EA;border:1px solid #CFE3BE;color:#104312;font-size:14px;font-weight:600;line-height:1.45}
 .co-window .ico,.co-window svg{flex:none;margin-top:1px;color:#3A7D1E}
+
+/* Founder photo: portrait, face always in view (desktop and phones) */
+.founder-photo img{object-position:50% 22%}
+@media (max-width:560px){.founder-photo{aspect-ratio:4/5;width:100%;max-width:340px;justify-self:center}}
+
+/* Farm section: YouTube video (16:9), thumbnail underneath until the player loads */
+.farm-media.yt{aspect-ratio:16/9;background:#0E2A10}
+.farm-media.yt img{inset:0;height:100%;translate:none}
+.farm-media.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;opacity:0;transition:opacity .5s ease}
+.farm-media.yt iframe.on{opacity:1}

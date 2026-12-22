@@ -3,7 +3,7 @@ import { CATEGORIES } from "@/lib/data";
 import { Cta, Icon } from "./ui";
 import fs from "node:fs";
 import path from "node:path";
-import { FARM_VIDEO_FALLBACK, SCENE } from "@/lib/media";
+import { FARM_VIDEO_FALLBACK, FARM_YOUTUBE_ID, SCENE } from "@/lib/media";
 import { FarmPhotoVideo } from "./SectionsClient";
 
 /* All copy below re-uses wording already approved on the site (hero, Why Choose Us, FAQ).
@@ -69,6 +69,7 @@ export function FarmStory({ cls = "" }: { cls?: string }) {
           poster={hasFarmImg ? FARM_IMG : SCENE.farm}
           alt={hasFarmImg ? "Salad Street farm" : "Rows of fresh lettuce growing in a greenhouse"}
           video={hasFarmVideo ? FARM_VIDEO : FARM_VIDEO_FALLBACK}
+          youtube={FARM_YOUTUBE_ID}
         />
       </div>
     </section>
