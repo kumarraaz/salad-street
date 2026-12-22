@@ -133,7 +133,7 @@ export const HIGHLIGHTS: Highlight[] = [
    Team: add { id, name, role, img } entries once the team photos and names are supplied; the "Meet the Team" section appears then. */
 export type Founder = { id: string; name: string; bio: string; bioFull: string; img: string };
 export const FOUNDERS: Founder[] = [
-  { id: "shankey-kaushik", name: "Shankey Kaushik", bio: "Her story is coming soon.", bioFull: "", img: "" },
+  { id: "shankey-kaushik", name: "Shankey Kaushik", bio: "Her story is coming soon.", bioFull: "", img: "/images/founder/shankey-kaushik.webp" },
 ];
 export type TeamMember = { id: string; name: string; role?: string; img: string };
 export const TEAM: TeamMember[] = [];

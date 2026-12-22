@@ -34,6 +34,10 @@ export const SCENE = {
 };
 
 
+/** Farm section video on YouTube ("From Our Farm to Your Plate"): https://youtu.be/ZA3AWJ4zFRw
+    Shown with YouTube's own thumbnail; autoplays muted when the section scrolls into view. */
+export const FARM_YOUTUBE_ID = "ZA3AWJ4zFRw";
+
 /** Farm section video (Pexels #3195351, free licence), used until /images/farm/farm.mp4 is added.
     Loaded only when the visitor presses play. */
 export const FARM_VIDEO_FALLBACK = "https://videos.pexels.com/video-files/3195351/3195351-hd_1280_720_25fps.mp4";
