@@ -4,7 +4,11 @@ import Founders, { Team } from "@/components/Founders";
 import { FarmStory } from "@/components/Sections";
 import { VisionMissionFull } from "@/components/VisionMission";
 
-export const metadata: Metadata = { title: "About Us" };
+export const metadata: Metadata = {
+  title: "About Us",
+  description: "About Salad Street Farms: our hydroponic farm in Greater Noida, our vision, mission and the founder behind our fresh salad greens.",
+  alternates: { canonical: "/about" },
+};
 
 export default function AboutPage() {
   return (

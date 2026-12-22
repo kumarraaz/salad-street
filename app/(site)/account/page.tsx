@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Cta, PageHero } from "@/components/ui";
 
-export const metadata: Metadata = { title: "My Account" };
+export const metadata: Metadata = { title: "My Account", robots: { index: false, follow: true } };
 
 export default function AccountPage() {
   return (

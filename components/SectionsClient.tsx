@@ -37,6 +37,8 @@ export function FarmPhotoVideo({ poster, video, alt, youtube }: { poster: string
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={thumb}
+          srcSet={thumb.includes("maxresdefault") ? `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg 480w, ${thumb} 1280w` : undefined}
+          sizes="(max-width: 820px) 92vw, 640px"
           alt={alt}
           loading="lazy"
           decoding="async"

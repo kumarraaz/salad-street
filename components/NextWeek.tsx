@@ -1,4 +1,5 @@
 import { waLink, type SoonItem } from "@/lib/data";
+import { CARD_SIZES, srcSetFor } from "@/lib/img";
 import { Icon, SecTitle } from "./ui";
 
 /* "Coming Soon Products": same card style as the products, a small badge and a
@@ -16,7 +17,7 @@ function SoonGrid({ id, eyebrow, title, badge, items, cls }: { id: string; eyebr
               <div className="pk-img" style={p.tint ? ({ "--tint": p.tint } as React.CSSProperties) : undefined}>
                 {p.img ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="pk-photo" src={p.img} alt={`${p.name}${p.weight ? ` ${p.weight}` : ""} from Salad Street Farms`} width={900} height={720} loading="lazy" decoding="async" />
+                  <img className="pk-photo" src={p.img} srcSet={srcSetFor(p.img)} sizes={CARD_SIZES} alt={`${p.name}${p.weight ? ` ${p.weight}` : ""} from Salad Street Farms`} width={900} height={720} loading="lazy" decoding="async" />
                 ) : (
                   <span className="pk-ph" aria-hidden="true">
                     <Icon k="leaf" size={56} />

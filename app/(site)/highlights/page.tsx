@@ -3,7 +3,11 @@ import { HIGHLIGHTS } from "@/lib/data";
 import { HlArt } from "@/components/Cards";
 import { Cta, PageHero } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Day Highlights" };
+export const metadata: Metadata = {
+  title: "Day Highlights",
+  description: "A day at Salad Street Farms: live salad bar, fun activities like pottery making, a guided farm tour and Sow & Grow for kids.",
+  alternates: { canonical: "/highlights" },
+};
 
 export default function HighlightsPage() {
   return (

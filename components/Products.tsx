@@ -1,5 +1,6 @@
 "use client";
 
+import { CARD_SIZES, srcSetFor } from "@/lib/img";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES, inStock, logWaClick, per100, priceText, waOrderLink, type Product } from "@/lib/data";
@@ -112,7 +113,7 @@ export function ProductCard({ p }: { p: Product }) {
         <Link href={href} tabIndex={-1} className="pimg-link">
           {p.pack ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="pk-photo" src={p.pack} alt={`${p.name}${p.weight ? ` ${p.weight}` : ""} pack from Salad Street Farms`} width={900} height={720} loading="lazy" decoding="async" />
+            <img className="pk-photo" src={p.pack} srcSet={srcSetFor(p.pack)} sizes={CARD_SIZES} alt={`${p.name}${p.weight ? ` ${p.weight}` : ""} pack from Salad Street Farms`} width={900} height={720} loading="lazy" decoding="async" />
           ) : (
             <Media src={p.img} label="" alt={`${p.name}${p.weight ? ` (${p.weight})` : ""}, fresh from Salad Street Farms`} cls="cutout" />
           )}

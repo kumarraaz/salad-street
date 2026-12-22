@@ -6,7 +6,11 @@ import { PageHero } from "@/components/ui";
 import { ProductGrid } from "@/components/Products";
 import { DeliveryStrip } from "@/components/PackShop";
 
-export const metadata: Metadata = { title: "Products", alternates: { canonical: "/products" } };
+export const metadata: Metadata = {
+  title: "Products",
+  description: "Shop fresh hydroponic salad greens, herbs and microgreens from Salad Street Farms. Harvested every morning and delivered in Delhi NCR.",
+  alternates: { canonical: "/products" },
+};
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ cat?: string | string[] }> }) {
   const sp = await searchParams;

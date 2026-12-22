@@ -3,7 +3,11 @@ import { FAQS } from "@/lib/data";
 import { CtaRow, PageHero } from "@/components/ui";
 import FaqColumns from "@/components/Faq";
 
-export const metadata: Metadata = { title: "FAQs" };
+export const metadata: Metadata = {
+  title: "FAQs",
+  description: "Answers to common questions about Salad Street Farms products, ordering, delivery in Delhi NCR and freshness.",
+  alternates: { canonical: "/faqs" },
+};
 
 export default function FaqsPage() {
   return (

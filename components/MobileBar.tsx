@@ -12,7 +12,7 @@ export default function MobileBar() {
       <a className="mbar-wa" href={`https://wa.me/${CONFIG.whatsapp}`} target="_blank" rel="noopener" onClick={() => logWaClick("bar")}>
         <Icon k="wa" size={20} /> Order on WhatsApp
       </a>
-      <button className="mbar-cart" type="button" data-open-cart onClick={openCart} aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`}>
+      <button className="mbar-cart" type="button" data-open-cart onClick={openCart} aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
         <Icon k="cart" size={20} /> Cart
         <span className="mbar-n">{count}</span>
       </button>

@@ -5,7 +5,11 @@ import { getProducts } from "@/lib/store";
 import { CtaRow, PageHero } from "@/components/ui";
 import Media from "@/components/Media";
 
-export const metadata: Metadata = { title: "Categories" };
+export const metadata: Metadata = {
+  title: "Categories",
+  description: "Browse Salad Street Farms by category: leafy greens, salad greens, lettuce, herbs and microgreens, grown fresh and delivered in Delhi NCR.",
+  alternates: { canonical: "/categories" },
+};
 
 export default async function CategoriesPage() {
   const products = await getProducts();

@@ -1,3 +1,4 @@
+import { Caveat, Fraunces, Poppins } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { CONFIG } from "@/lib/data";
@@ -50,17 +51,16 @@ export const viewport: Viewport = {
   themeColor: "#104312",
 };
 
+/* Fonts are self-hosted by Next.js (downloaded at build time): no extra request to Google before the page can show,
+   and the fallback font is size-matched so text does not jump when the real font arrives. */
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-poppins" });
+const fraunces = Fraunces({ subsets: ["latin"], weight: ["600"], display: "swap", variable: "--font-fraunces" });
+const caveat = Caveat({ subsets: ["latin"], weight: ["600", "700"], display: "swap", variable: "--font-caveat", preload: false });
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${poppins.variable} ${fraunces.variable} ${caveat.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Poppins:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap"
-          rel="stylesheet"
-        />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessLd).replace(/</g, "\\u003c") }} />
       </head>
       <body>

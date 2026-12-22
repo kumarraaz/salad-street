@@ -1,5 +1,6 @@
 "use client";
 
+import { CARD_SIZES, srcSetFor } from "@/lib/img";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { CONFIG, inStock, inr, per100, type Product } from "@/lib/data";
@@ -59,7 +60,7 @@ function PackCard({ p }: { p: Product }) {
       <div className="pk-img" style={p.tint ? ({ "--tint": p.tint } as React.CSSProperties) : undefined}>
         <Link href={href} tabIndex={-1}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="pk-photo" src={img} alt={`${p.name}${weight ? ` ${weight}` : ""} pack from Salad Street Farms`} width={900} height={720} loading="lazy" decoding="async" />
+          <img className="pk-photo" src={img} srcSet={srcSetFor(img)} sizes={CARD_SIZES} alt={`${p.name}${weight ? ` ${weight}` : ""} pack from Salad Street Farms`} width={900} height={720} loading="lazy" decoding="async" />
           <Dew />
         </Link>
         {inStock(p) ? <Badge p={p} /> : <OutBadge />}
