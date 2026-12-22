@@ -218,3 +218,13 @@ a.adm-stat:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,67,18
 .adm-pay{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
 .adm-pay.paid{background:#E8F5E9;color:#1B5E20}.adm-pay.pending{background:#FFF4D6;color:#7A5300}.adm-pay.failed{background:#FDECEA;color:#8E1B1B}
 .adm-rzp-k{display:block;margin-top:4px;font-weight:600}.adm-rzp-k.ok{color:#1B5E20}.adm-rzp-k.bad{color:#B42318}
+
+/* Events admin */
+.adm-album-photos{list-style:none;margin:6px 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.adm-album-photos li{position:relative;display:grid;gap:6px}
+.adm-album-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#F1F8EA}
+.adm-album-photos div{display:flex;flex-wrap:wrap;gap:6px}
+.adm-album-photos .adm-btn{padding:4px 10px;font-size:12px}
+.adm-cover{position:absolute;top:6px;left:6px;padding:2px 8px;border-radius:999px;background:#104312;color:#fff;font-size:11px;font-weight:700}
+.adm-upload{justify-self:start;cursor:pointer}
+.adm-cap{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

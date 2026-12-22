@@ -23,7 +23,7 @@ export default function ContactPage() {
             <div className="btns">
               {wa ? (
                 <a className="btn btn-solid btn-sm" data-wa href={wa} target="_blank" rel="noopener">
-                  <Icon k="phone" size={16} />
+                  <Icon k="wa" size={16} />
                   WhatsApp us
                 </a>
               ) : (
@@ -32,15 +32,12 @@ export default function ContactPage() {
                   WhatsApp us
                 </a>
               )}
-              {CONFIG.phoneTel ? (
-                <a className="btn btn-outline btn-sm" data-call href={`tel:${CONFIG.phoneTel}`}>
-                  Call us
+              {CONFIG.email ? (
+                <a className="btn btn-outline btn-sm" href={`mailto:${CONFIG.email}`}>
+                  <Icon k="mail" size={16} />
+                  Email us
                 </a>
-              ) : (
-                <a className="btn btn-outline btn-sm" data-call href="#" data-missing="phone">
-                  Call us
-                </a>
-              )}
+              ) : null}
             </div>
           </div>
           <div className="form-card">

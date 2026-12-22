@@ -9,7 +9,7 @@ export const CONFIG = {
   phone2Tel: "+919871877387",
   whatsapp: "919211388363", // official order and enquiry number; digits only incl. country code
   upi: "", // UPI ID for online payment, e.g. "saladstreet@okicici"; the UPI option appears at checkout once this is set
-  email: "", // e.g. "hello@saladstreet.in"
+  email: "hello@saladstreet.in",
   address: "", // full postal address
   formEndpoint: "", // e.g. "https://formspree.io/f/xxxxxxx" (POST JSON)
   social: { instagram: "", youtube: "", facebook: "", linkedin: "" } as Record<string, string>,
@@ -171,6 +171,7 @@ export const NAV = [
   { label: "About Us", href: "/about", dd: false },
   { label: "Our Products", href: "/products", dd: true },
   { label: "Recipes", href: "/recipes", dd: false },
+  { label: "Events", href: "/events", dd: false },
   { label: "Contact Us", href: "/contact", dd: false },
 ];
 
@@ -259,3 +260,7 @@ export const COMING_SOON: SoonItem[] = [
 export const BLOCKED_DATES: string[] = [];
 /** Delivery window: harvested fresh every morning, delivered the same day in this window (no slot choice at checkout). */
 export const DELIVERY_WINDOW = "2 PM–7 PM";
+
+/* ============================ EVENTS ================================
+   Photo albums of Salad Street events, managed in the admin (Events page). Each album has a caption. */
+export type Album = { id: string; title: string; caption: string; date?: string; photos: string[]; createdAt: string };
