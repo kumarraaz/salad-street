@@ -11,7 +11,19 @@ export function HlArt({ id, ill, alt }: { id: string; ill: string; alt: string }
   const photo = `/images/highlights/${id}.webp`;
   if (fs.existsSync(path.join(process.cwd(), "public", photo)))
     // eslint-disable-next-line @next/next/no-img-element
-    return <img className="hl-photo" src={photo} alt={alt} width={960} height={560} loading="lazy" decoding="async" />;
+    return (
+      <img
+        className="hl-photo"
+        src={photo}
+        srcSet={`${photo.replace(/\.webp$/, "-600.webp")} 600w, ${photo} 1200w`}
+        sizes="(max-width: 560px) 92vw, (max-width: 1080px) 46vw, 300px"
+        alt={alt}
+        width={1200}
+        height={540}
+        loading="lazy"
+        decoding="async"
+      />
+    );
   return <RawSvg html={ILL[ill]} />;
 }
 
