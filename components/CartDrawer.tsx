@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { BLOCKED_DATES, CONFIG, DELIVERY_WINDOW, baseId, inStock, inr, orderText, waLink, priceText } from "@/lib/data";
+import { BLOCKED_DATES, CONFIG, DELIVERY_FEE, DELIVERY_WINDOW, baseId, inStock, inr, orderText, waLink, priceText } from "@/lib/data";
 import { Icon } from "./ui";
 import Media from "./Media";
 import { PinMsg } from "./PinCheck";
-import { checkPin, deliveryNote, minOrderFor } from "@/lib/delivery";
+import { checkPin, minOrderFor } from "@/lib/delivery";
 import { useApp } from "./Providers";
 
 /* Razorpay Checkout script, loaded only when the customer chooses to pay online. */
@@ -75,6 +75,7 @@ export function CartDrawer() {
   const priced = lines.length > 0 && lines.every((l) => l.p.price != null);
   const upiOk = !!CONFIG.upi && priced && total > 0;
   const rzpOk = payOnline && priced && total > 0;
+  const grand = total + DELIVERY_FEE; // what the customer pays: items + fixed delivery charge
 
   const [pin, setPin] = useState("");
   // The pin code checked in the Add to Cart popup is pre-filled at checkout.
@@ -95,7 +96,7 @@ export function CartDrawer() {
       return;
     }
     if (pay === "razorpay" && rzpOk) return payOnlineNow(d);
-    const method = pay === "upi" && upiOk ? "UPI (online)" : "Pay after confirmation on WhatsApp";
+    const method = pay === "upi" && upiOk ? "UPI (online)" : "Cash on Delivery";
     const useUpi = pay === "upi" && upiOk;
     // Open the WhatsApp tab now, while we still have the click (pop-up blockers), and fill it in after saving.
     const tab = useUpi ? null : window.open("", "_blank");
@@ -122,7 +123,7 @@ export function CartDrawer() {
     const text = waText(orderId, d, method);
     const wa = waLink(text);
     const upi = useUpi
-      ? `upi://pay?pa=${encodeURIComponent(CONFIG.upi)}&pn=${encodeURIComponent("Salad Street")}&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Salad Street order ${orderId} · delivery ${date} ${slot}`)}`
+      ? `upi://pay?pa=${encodeURIComponent(CONFIG.upi)}&pn=${encodeURIComponent("Salad Street")}&am=${grand.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Salad Street order ${orderId} · delivery ${date} ${slot}`)}`
       : "";
     setDone({ upi, wa });
     setStep("done");
@@ -135,7 +136,7 @@ export function CartDrawer() {
     }
   };
 
-  /* Order details for WhatsApp (sent after payment, or as the order itself for "pay after confirmation"). */
+  /* Order details for WhatsApp (sent after payment, or as the order itself for Cash on Delivery). */
   const waText = (orderId: string, d: Record<string, string>, method: string) => `${orderId ? `Order ID: ${orderId}
 ` : ""}${orderText(lines, total)}
 
@@ -144,7 +145,6 @@ Phone: ${d.phone}
 Address: ${d.address}${d.pin ? ` - ${d.pin}` : ""}${d.note ? `
 Note: ${d.note}` : ""}
 Delivery date: ${dateText}
-Delivery: ${deliveryNote(pinRes)}
 Payment: ${method}`;
 
   /* Razorpay: 1) the server saves the order and creates the Razorpay order for the server-side total,
@@ -284,7 +284,7 @@ Payment: ${method}`;
                   <input type="radio" name="pay" value="razorpay" checked={pay === "razorpay" && rzpOk} disabled={!rzpOk} onChange={() => setPay("razorpay")} />
                   <span>
                     <b>Pay online</b>
-                    <small>UPI, cards, net banking or wallets, secured by Razorpay · {inr(total)}</small>
+                    <small>UPI, cards, net banking or wallets, secured by Razorpay · {inr(grand)}</small>
                   </span>
                 </label>
               ) : null}
@@ -293,15 +293,15 @@ Payment: ${method}`;
                   <input type="radio" name="pay" value="upi" checked={pay === "upi"} disabled={!upiOk} onChange={() => setPay("upi")} />
                   <span>
                     <b>Pay online with UPI</b>
-                    <small>Google Pay, PhonePe, Paytm or any UPI app · {inr(total)}</small>
+                    <small>Google Pay, PhonePe, Paytm or any UPI app · {inr(grand)}</small>
                   </span>
                 </label>
               ) : null}
               <label className="co-opt">
                 <input type="radio" name="pay" value="whatsapp" checked={pay === "whatsapp" || (pay === "upi" && !CONFIG.upi) || (pay === "razorpay" && !rzpOk)} onChange={() => setPay("whatsapp")} />
                 <span>
-                  <b>Pay after confirmation</b>
-                  <small>We confirm your order and share payment details on WhatsApp</small>
+                  <b>Cash on Delivery</b>
+                  <small>Pay {priced ? inr(grand) : ""} in cash or by UPI when your order is delivered</small>
                 </span>
               </label>
             </fieldset>
@@ -319,6 +319,14 @@ Payment: ${method}`;
                   <span>{lineTotal == null ? "Price on request" : inr(lineTotal)}</span>
                 </div>
               ))}
+              <div className="co-fee">
+                <span>Delivery charge</span>
+                <span>{inr(DELIVERY_FEE)}</span>
+              </div>
+              <div className="co-grand">
+                <span>Total to pay</span>
+                <span>{inr(grand)}</span>
+              </div>
             </div>
           </form>
         ) : step === "done" && done ? (
@@ -453,6 +461,18 @@ Payment: ${method}`;
             <span>Subtotal</span>
             <span>{lines.length && lines.every((l) => l.p.price == null) ? "On request" : inr(total)}</span>
           </div>
+          {lines.length ? (
+            <>
+              <div className="total fee">
+                <span>Delivery charge</span>
+                <span>{inr(DELIVERY_FEE)}</span>
+              </div>
+              <div className="total grand">
+                <span>Total</span>
+                <span>{lines.every((l) => l.p.price == null) ? "On request" : inr(grand)}</span>
+              </div>
+            </>
+          ) : null}
           {lines.some((l) => l.p.price == null) ? <small>Prices for some items are on request and will be confirmed with your order.</small> : null}
           {lines.length && step === "cart" ? (
             <>
@@ -506,9 +526,9 @@ Payment: ${method}`;
                 </p>
               ) : null}
               <button className="btn btn-solid" type="submit" form="checkoutForm" disabled={saving || pinRes.status === "no" || (!waLink() && !(pay === "upi" && upiOk) && !(pay === "razorpay" && rzpOk))}>
-                {saving ? (pay === "razorpay" && rzpOk ? "Opening secure payment…" : "Placing order…") : pay === "razorpay" && rzpOk ? `Pay ${inr(total)} securely` : pay === "upi" && upiOk ? `Pay ${inr(total)} with UPI` : "Place Order"}
+                {saving ? (pay === "razorpay" && rzpOk ? "Opening secure payment…" : "Placing order…") : pay === "razorpay" && rzpOk ? `Pay ${inr(grand)} securely` : pay === "upi" && upiOk ? `Pay ${inr(grand)} with UPI` : "Place Order · Cash on Delivery"}
               </button>
-              <small>{pay === "razorpay" && rzpOk ? "Secure payment by Razorpay. Delivery charge, if any, is confirmed on WhatsApp." : pay === "upi" && upiOk ? "Your UPI app opens with the amount filled in." : "Your order opens in WhatsApp to confirm. Payment details are shared there."}</small>
+              <small>{pay === "razorpay" && rzpOk ? `Secure payment by Razorpay. Includes ₹${DELIVERY_FEE} delivery charge.` : pay === "upi" && upiOk ? "Your UPI app opens with the amount filled in." : `Pay in cash or UPI at delivery (includes ₹${DELIVERY_FEE} delivery charge). Your order opens in WhatsApp to confirm.`}</small>
             </>
           ) : null}
         </div>

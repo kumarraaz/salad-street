@@ -1,6 +1,6 @@
-/** Delivery area: Delhi NCR only. The delivery charge is confirmed on WhatsApp (no free delivery).
+/** Delivery area: Delhi NCR only. Fixed delivery charge DELIVERY_FEE (₹60) on every order.
     Minimum order: MIN_ORDER everywhere, except areas with their own minOrder (Noida, Greater Noida, Ghaziabad: ₹299). */
-import { MIN_ORDER } from "./data";
+import { DELIVERY_FEE, MIN_ORDER } from "./data";
 
 type Area = { name: string; minOrder?: number; test: (pin: number) => boolean };
 const range = (a: number, b: number) => (n: number) => n >= a && n <= b;
@@ -23,10 +23,10 @@ export function checkPin(pin: string): PinResult {
   return a ? { status: "ok", area: a.name, ...(a.minOrder ? { minOrder: a.minOrder } : {}) } : { status: "no" };
 }
 
-/** Delivery charge text for an order (never invents a fee). */
+/** Delivery charge text for an order. */
 export function deliveryNote(r: PinResult) {
   if (r.status !== "ok") return "";
-  return `Delivery charge confirmed on WhatsApp (${r.area})`;
+  return `Delivery charge ₹${DELIVERY_FEE} (${r.area})`;
 }
 
 /** Minimum order value (₹) for this pin code: the area's own minimum, else MIN_ORDER. */

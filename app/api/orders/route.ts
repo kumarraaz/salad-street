@@ -1,6 +1,6 @@
 import { clientIp, rateLimit, sameOrigin } from "@/lib/auth";
 import { bad, json, phoneOk, str } from "@/lib/api";
-import { cartProduct, inStock } from "@/lib/data";
+import { DELIVERY_FEE, cartProduct, inStock } from "@/lib/data";
 import { checkPin, deliveryNote, minOrderFor } from "@/lib/delivery";
 import { getDressings, getProducts, newId, writeStore, type OnlinePay, type OrderLine } from "@/lib/store";
 import { RazorpayError, createRazorpayOrder, razorpayEnabled, razorpayKeyId } from "@/lib/razorpay";
@@ -31,17 +31,19 @@ export async function POST(req: Request) {
     lines.push({ id: p.id, name: p.name, weight: p.weight, price: p.price, q, ...(extras.length ? { extras } : {}) });
   }
   if (!lines.length) return bad("Your cart is empty or the items are out of stock.");
-  const total = lines.reduce((s, l) => s + (l.price + (l.extras || []).reduce((t, e) => t + e.price, 0)) * l.q, 0);
+  const subtotal = lines.reduce((s, l) => s + (l.price + (l.extras || []).reduce((t, e) => t + e.price, 0)) * l.q, 0);
   const minOrd = minOrderFor(pin); // ₹299 in Noida, Greater Noida, Ghaziabad; otherwise MIN_ORDER
-  if (total < minOrd) return bad(`Minimum order value for ${pin.area} is ₹${minOrd}. Add ₹${(minOrd - total).toFixed(2)} more to place your order.`);
+  if (subtotal < minOrd) return bad(`Minimum order value for ${pin.area} is ₹${minOrd}. Add ₹${(minOrd - subtotal).toFixed(2)} more to place your order.`);
   delivery.charge = deliveryNote(pin);
+  const deliveryFee = DELIVERY_FEE; // fixed delivery charge, added to every order (minimum order is checked on items only)
+  const total = subtotal + deliveryFee;
 
   const id = newId("SS");
   /* Online payment: create the Razorpay order on the server, for the server-computed total (never a browser amount). */
   let pay: OnlinePay | undefined;
   const online = b.payment === "razorpay";
   if (online) {
-    if (!razorpayEnabled()) return bad("Online payment is not available right now. Please choose Pay after confirmation.", 503);
+    if (!razorpayEnabled()) return bad("Online payment is not available right now. Please choose Cash on Delivery.", 503);
     try {
       const r = await createRazorpayOrder(total, id, { order: id, customer: customer.name, phone: customer.phone });
       pay = { provider: "razorpay", rzpOrderId: r.id, amount: total, status: "pending" };
@@ -50,7 +52,7 @@ export async function POST(req: Request) {
       console.error("[razorpay] order create failed:", st, (e as Error).message);
       if (st === 400 && /paise/.test((e as Error).message)) return bad((e as Error).message, 400);
       // 401 = the server's Razorpay keys are wrong or revoked; anything else is a Razorpay / network error.
-      return bad("Could not start the online payment. Please try again, or choose Pay after confirmation.", st === 401 ? 401 : 500);
+      return bad("Could not start the online payment. Please try again, or choose Cash on Delivery.", st === 401 ? 401 : 500);
     }
   }
 
@@ -61,8 +63,10 @@ export async function POST(req: Request) {
       status: "new" as const,
       customer,
       delivery,
-      payment: online ? "Online (Razorpay)" : str(b.payment, 60) || "Pay after confirmation",
+      payment: online ? "Online (Razorpay)" : str(b.payment, 60) || "Cash on Delivery",
       lines,
+      subtotal,
+      deliveryFee,
       total,
       ...(pay ? { pay } : {}),
     };
