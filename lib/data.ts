@@ -16,7 +16,7 @@ export const CONFIG = {
   fssai: "", // FSSAI licence number
   city: "Delhi NCR", // city / delivery areas, e.g. "Greater Noida & Noida"
   minOrder: "₹499 (₹299 in Noida, Greater Noida & Ghaziabad)", // shown above the products; the cart enforces it per pin code
-  deliveryFee: "", // e.g. "Free above ₹499"
+  deliveryFee: "₹60",
   deliveryDays: "", // e.g. "Mon–Sat"
   payment: "", // e.g. "UPI / Cash on delivery"
   offerCode: "", // e.g. "FRESH10"
@@ -215,6 +215,9 @@ export const enquiryText = (d: Record<string, string>) =>
 /** Price of one unit including the chosen extras (dressings). */
 export const unitPrice = (p: Product, extras: Dressing[] = []) => (p.price == null ? null : p.price + extras.reduce((t, e) => t + e.price, 0));
 
+/** Fixed delivery charge (₹) added to every order. */
+export const DELIVERY_FEE = 60;
+
 export const orderText = (lines: { p: Product; q: number; extras?: Dressing[] }[], total: number) =>
   `Hello Salad Street, I'd like to order:\n${lines
     .map(({ p, q, extras }) => {
@@ -224,7 +227,7 @@ export const orderText = (lines: { p: Product; q: number; extras?: Dressing[] }[
     })
     .join("\n")}\n${
     lines.some((l) => l.p.price == null) ? `Subtotal of priced items: ${inr(total)} (other prices on request)` : `Subtotal: ${inr(total)}`
-  }`;
+  }\nDelivery charge: ${inr(DELIVERY_FEE)}\nTotal: ${inr(total + DELIVERY_FEE)}`;
 
 /** Cart keys are "<id>" for the default pack or "<id>~<variant key>" for another pack size. */
 export const baseId = (key: string) => key.split("~")[0];

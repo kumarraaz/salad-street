@@ -1575,3 +1575,8 @@ section.bg-s{background:var(--bg-sage)}
 /* Long button labels (e.g. "Still have a question? Contact us") wrap instead of being cut off on narrow phones */
 .cta-row .btn{max-width:100%}
 @media (max-width:480px){.cta-row .btn{white-space:normal;text-align:center;height:auto;min-height:48px;padding-block:10px;line-height:1.3}}
+/* Fixed delivery charge + grand total (cart footer and checkout summary) */
+.drawer-ft .total.fee{font-size:14px;font-weight:500;color:var(--muted,#5b6b58);margin-top:-2px}
+.drawer-ft .total.grand{font-size:17px;padding-top:6px;border-top:1px dashed #DCE3D2}
+.co-sum .co-fee{color:var(--muted,#5b6b58)}
+.co-sum .co-grand{font-weight:700;font-size:14px;padding-top:6px;border-top:1px dashed #DCE3D2}
