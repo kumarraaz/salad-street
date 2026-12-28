@@ -273,7 +273,7 @@ Payment: ${method}`;
               </div>
               <p className="co-window">
                 <Icon k="clock" size={18} />
-                <span>Harvested Fresh what you order every Morning, Delivered to Your Doorstep Between 2 PM–7 PM on Your Selected Day.</span>
+                <span>Harvested in the Morning, Delivered by the Evening (2 PM – 7 PM).</span>
               </p>
               <small className="co-hint">Sundays are closed.</small>
             </fieldset>
