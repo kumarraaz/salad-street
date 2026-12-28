@@ -136,7 +136,7 @@ export default function PackShop({ cls = "bg-c", exclude, id }: { cls?: string; 
       <Decor k="leaf" cls="corner-tl" />
       <Decor k="leaf" cls="corner-tr" />
       <div className="wrap">
-        <SecTitle id="pk-t" eyebrow="Shop Our Packs" title="Farm Fresh, Ready-to-Eat Salad Greens" />
+        <SecTitle id="pk-t" eyebrow="Shop Our Packs" title="Farm Fresh, Ready-to-Eat Greens" />
         <DeliveryStrip />
         <div className="pk-grid">
           {list.map((p) => (
