@@ -136,7 +136,7 @@ export const FOUNDERS: Founder[] = [
   {
     id: "shankey-kaushik",
     name: "Shankey Kaushik",
-    role: "Founder | Salad Street Farms",
+    role: "Founder & CEO",
     title: "A Personal Mission. A Healthier Tomorrow.",
     bio: "I believe one of life’s greatest blessings is living a long and healthy life with the people we love – watching our children grow, being part of their journeys, celebrating their achievements and creating beautiful memories together.",
     bioFull: [
