@@ -23,9 +23,10 @@ export type Order = {
   delivery: { date: string; slot: string; area?: string; charge?: string };
   payment: string;
   lines: OrderLine[];
-  /** Items total, delivery charge, and what the customer pays (total = subtotal + deliveryFee). Older orders have total only. */
+  /** Items total, delivery charge, and what the customer pays (total = subtotal + deliveryFee + handlingFee). Older orders have total only. */
   subtotal?: number;
   deliveryFee?: number;
+  handlingFee?: number;
   total: number;
   /** Online payment through Razorpay (absent for "pay after confirmation" orders). */
   pay?: OnlinePay;

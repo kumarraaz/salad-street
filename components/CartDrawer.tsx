@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { BLOCKED_DATES, CONFIG, DELIVERY_FEE, DELIVERY_WINDOW, baseId, inStock, inr, orderText, waLink, priceText } from "@/lib/data";
+import { BLOCKED_DATES, CONFIG, DELIVERY_FEE, DELIVERY_WINDOW, HANDLING_FEE, orderCharges, baseId, inStock, inr, orderText, waLink, priceText } from "@/lib/data";
 import { Icon } from "./ui";
 import Media from "./Media";
 import { PinMsg } from "./PinCheck";
@@ -75,7 +75,7 @@ export function CartDrawer() {
   const priced = lines.length > 0 && lines.every((l) => l.p.price != null);
   const upiOk = !!CONFIG.upi && priced && total > 0;
   const rzpOk = payOnline && priced && total > 0;
-  const grand = total + DELIVERY_FEE; // what the customer pays: items + fixed delivery charge
+  const grand = orderCharges(total).grand; // what the customer pays: items + delivery + handling
 
   const [pin, setPin] = useState("");
   // The pin code checked in the Add to Cart popup is pre-filled at checkout.
@@ -319,14 +319,6 @@ Payment: ${method}`;
                   <span>{lineTotal == null ? "Price on request" : inr(lineTotal)}</span>
                 </div>
               ))}
-              <div className="co-fee">
-                <span>Delivery charge</span>
-                <span>{inr(DELIVERY_FEE)}</span>
-              </div>
-              <div className="co-grand">
-                <span>Total to pay</span>
-                <span>{inr(grand)}</span>
-              </div>
             </div>
           </form>
         ) : step === "done" && done ? (
@@ -457,22 +449,38 @@ Payment: ${method}`;
           </div>
         )}
         <div className="drawer-ft">
-          <div className="total">
-            <span>Subtotal</span>
-            <span>{lines.length && lines.every((l) => l.p.price == null) ? "On request" : inr(total)}</span>
-          </div>
           {lines.length ? (
-            <>
-              <div className="total fee">
-                <span>Delivery charge</span>
+            <section className="bill" aria-labelledby="billTitle">
+              <h3 id="billTitle">Bill details</h3>
+              <div className="bill-row">
+                <span>
+                  <Icon k="basket" size={17} /> Items total
+                </span>
+                <span>{lines.every((l) => l.p.price == null) ? "On request" : inr(total)}</span>
+              </div>
+              <div className="bill-row">
+                <span>
+                  <Icon k="truck" size={17} /> Delivery charge
+                </span>
                 <span>{inr(DELIVERY_FEE)}</span>
               </div>
-              <div className="total grand">
-                <span>Total</span>
+              <div className="bill-row">
+                <span>
+                  <Icon k="box" size={17} /> Handling charge
+                </span>
+                <span>{HANDLING_FEE ? inr(HANDLING_FEE) : <b className="bill-free">FREE</b>}</span>
+              </div>
+              <div className="bill-row bill-grand">
+                <span>Grand total</span>
                 <span>{lines.every((l) => l.p.price == null) ? "On request" : inr(grand)}</span>
               </div>
-            </>
-          ) : null}
+            </section>
+          ) : (
+            <div className="total">
+              <span>Subtotal</span>
+              <span>{inr(0)}</span>
+            </div>
+          )}
           {lines.some((l) => l.p.price == null) ? <small>Prices for some items are on request and will be confirmed with your order.</small> : null}
           {lines.length && step === "cart" ? (
             <>
@@ -528,7 +536,7 @@ Payment: ${method}`;
               <button className="btn btn-solid" type="submit" form="checkoutForm" disabled={saving || pinRes.status === "no" || (!waLink() && !(pay === "upi" && upiOk) && !(pay === "razorpay" && rzpOk))}>
                 {saving ? (pay === "razorpay" && rzpOk ? "Opening secure payment…" : "Placing order…") : pay === "razorpay" && rzpOk ? `Pay ${inr(grand)} securely` : pay === "upi" && upiOk ? `Pay ${inr(grand)} with UPI` : "Place Order · Cash on Delivery"}
               </button>
-              <small>{pay === "razorpay" && rzpOk ? `Secure payment by Razorpay. Includes ₹${DELIVERY_FEE} delivery charge.` : pay === "upi" && upiOk ? "Your UPI app opens with the amount filled in." : `Pay in cash or UPI at delivery (includes ₹${DELIVERY_FEE} delivery charge). Your order opens in WhatsApp to confirm.`}</small>
+              <small>{pay === "razorpay" && rzpOk ? `Secure payment by Razorpay. Includes ₹${DELIVERY_FEE} delivery charge${HANDLING_FEE ? ` and ₹${HANDLING_FEE} handling charge` : ""}.` : pay === "upi" && upiOk ? "Your UPI app opens with the amount filled in." : `Pay in cash or UPI at delivery. Your order opens in WhatsApp to confirm.`}</small>
             </>
           ) : null}
         </div>

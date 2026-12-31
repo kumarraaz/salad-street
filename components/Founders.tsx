@@ -6,43 +6,53 @@ import { FOUNDERS, TEAM, type Founder } from "@/lib/data";
 import { Decor, Icon } from "./ui";
 import Media from "./Media";
 
-function FounderCard({ f }: { f: Founder }) {
-  const [open, setOpen] = useState(false);
+function FounderCard({ f, full }: { f: Founder; full?: boolean }) {
+  const [open, setOpen] = useState(!!full);
   return (
     <article className={`founder-card${open ? " open" : ""}${f.img ? "" : " no-photo"}`}>
       {/* Founder photo appears once the client supplies it (FOUNDERS[].img); hidden until then. */}
       {f.img ? <Media src={f.img} label="" alt={"Portrait of " + f.name} cls="founder-photo" /> : null}
       <div className="founder-body">
-        <p className="script">Our founder</p>
-        <h3>{f.name}</h3>
+        <p className="script">A Message from Our Founder</p>
+        <h3>{f.title}</h3>
+        <p className="founder-by">
+          <b>{f.name}</b> · {f.role}
+        </p>
         <p>{f.bio}</p>
-        {f.bioFull ? (
+        {f.bioFull.length ? (
           <div className="founder-more" id={`fm-${f.id}`}>
             <div>
-              <p>{f.bioFull}</p>
+              {f.bioFull.map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
+              <p className="founder-closing">{f.closing}</p>
             </div>
           </div>
         ) : null}
         <p className="sign" aria-hidden="true">
           {f.name}
         </p>
-        <small className="role">Founder, Salad Street</small>
+        <small className="role">{f.role}</small>
+        {f.tagline ? <p className="founder-tagline">{f.tagline}</p> : null}
         <div className="founder-actions">
-          {f.bioFull ? (
+          {f.bioFull.length && !full ? (
             <button className="link-arrow" type="button" aria-expanded={open} aria-controls={`fm-${f.id}`} onClick={() => setOpen((o) => !o)}>
-              {open ? "Show less" : "Read more"} <Icon k={open ? "chevD" : "arrow"} size={16} />
+              {open ? "Show less" : "Read the full message"} <Icon k={open ? "chevD" : "arrow"} size={16} />
             </button>
           ) : null}
-          <Link className="link-arrow" href="/about">
-            Our story <Icon k="arrow" size={16} />
-          </Link>
+          {full ? null : (
+            <Link className="link-arrow" href="/about">
+              Our story <Icon k="arrow" size={16} />
+            </Link>
+          )}
         </div>
       </div>
     </article>
   );
 }
 
-export default function Founders({ cls = "" }: { cls?: string }) {
+/** `full`: show the whole founder message open (About page); the home page shows the opening with "Read the full message". */
+export default function Founders({ cls = "", full = false }: { cls?: string; full?: boolean }) {
   return (
     <section className={`sec founders-sec ${cls}`} aria-labelledby="fd-t">
       <Decor k="leaf" cls="fd-leaf" />
@@ -53,7 +63,7 @@ export default function Founders({ cls = "" }: { cls?: string }) {
         </div>
         <div className={`founder-grid${FOUNDERS.length === 1 ? " one" : ""}`}>
           {FOUNDERS.map((f) => (
-            <FounderCard key={f.id} f={f} />
+            <FounderCard key={f.id} f={f} full={full} />
           ))}
         </div>
       </div>

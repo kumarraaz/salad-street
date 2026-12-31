@@ -129,11 +129,33 @@ export const HIGHLIGHTS: Highlight[] = [
   { id: "sow", title: "Sow & Grow", text: "Kids sow a seed in a planter and take it home to grow.", ill: "sow", icon: "sprout" },
 ];
 
-/* Founder: the story is added by the client later (bio / bioFull / img stay empty until then).
+/* Founder's message: `bio` is the opening shown on the card; `bioFull` paragraphs open with "Read the full message".
    Team: add { id, name, role, img } entries once the team photos and names are supplied; the "Meet the Team" section appears then. */
-export type Founder = { id: string; name: string; bio: string; bioFull: string; img: string };
+export type Founder = { id: string; name: string; role: string; title: string; bio: string; bioFull: string[]; closing: string; tagline: string; img: string };
 export const FOUNDERS: Founder[] = [
-  { id: "shankey-kaushik", name: "Shankey Kaushik", bio: "Her story is coming soon.", bioFull: "", img: "/images/founder/shankey-kaushik-portrait.webp" },
+  {
+    id: "shankey-kaushik",
+    name: "Shankey Kaushik",
+    role: "Founder | Salad Street Farms",
+    title: "A Personal Mission. A Healthier Tomorrow.",
+    bio: "I believe one of life’s greatest blessings is living a long and healthy life with the people we love – watching our children grow, being part of their journeys, celebrating their achievements and creating beautiful memories together.",
+    bioFull: [
+      "We all aspire to live a long, healthy and fulfilling life with our families. Yet, in our fast-paced lives, the importance of everyday food choices and their impact on our well-being often gets overlooked.",
+      "This thought has always stayed with me.",
+      "We may not have complete control over the air we breathe or the water around us, but we can certainly make more conscious choices about the food we put on our plates.",
+      "That belief became the inspiration behind Salad Street.",
+      "A qualified Chartered Accountant by profession, I have always felt a deep personal connection with health and wellness. Salad Street is therefore much more than a business venture for me. It is a mission I am emotionally invested in.",
+      "My vision is to contribute towards a healthier society by making clean, fresh, nutritious and responsibly grown food more accessible to everyday families.",
+      "At Salad Street, we believe that good food begins at the farm. We are committed to responsible farming practices, careful growing, quality and freshness, bringing farm-fresh produce closer to the people who consume it.",
+      "Whether through modern farming innovations or traditional agricultural practices, our focus remains unchanged – growing food responsibly, maintaining high standards and building trust through honesty and transparency.",
+      "I want Salad Street to inspire a shift in the way people look at food – from simply something we eat to something that nurtures our health, our families and our future.",
+      "Because ultimately, we don’t just want to live longer. We want to live healthier, happier and better, with the people who matter most.",
+      "If Salad Street can make even a small difference in helping families make better food choices, I would consider that a meaningful achievement.",
+    ],
+    closing: "With a purpose to nourish lives,",
+    tagline: "Eat Better. Live Healthier. Stay Together Longer.",
+    img: "/images/founder/shankey-kaushik-portrait.webp",
+  },
 ];
 export type TeamMember = { id: string; name: string; role?: string; img: string };
 export const TEAM: TeamMember[] = [];
@@ -217,6 +239,10 @@ export const unitPrice = (p: Product, extras: Dressing[] = []) => (p.price == nu
 
 /** Fixed delivery charge (₹) added to every order. */
 export const DELIVERY_FEE = 60;
+/** Handling / platform fee (₹) added to every order. 0 = shown to customers as "FREE". */
+export const HANDLING_FEE = 0;
+/** Everything the customer pays on top of the items. */
+export const orderCharges = (items: number) => ({ items, delivery: DELIVERY_FEE, handling: HANDLING_FEE, grand: items + DELIVERY_FEE + HANDLING_FEE });
 
 export const orderText = (lines: { p: Product; q: number; extras?: Dressing[] }[], total: number) =>
   `Hello Salad Street, I'd like to order:\n${lines
@@ -226,8 +252,8 @@ export const orderText = (lines: { p: Product; q: number; extras?: Dressing[] }[
       return `• ${withWeight(p)} × ${q} = ${u == null ? "Price on request" : inr(u * q)}${ex}`;
     })
     .join("\n")}\n${
-    lines.some((l) => l.p.price == null) ? `Subtotal of priced items: ${inr(total)} (other prices on request)` : `Subtotal: ${inr(total)}`
-  }\nDelivery charge: ${inr(DELIVERY_FEE)}\nTotal: ${inr(total + DELIVERY_FEE)}`;
+    lines.some((l) => l.p.price == null) ? `Items total (priced items): ${inr(total)} (other prices on request)` : `Items total: ${inr(total)}`
+  }\nDelivery charge: ${inr(DELIVERY_FEE)}\nHandling charge: ${HANDLING_FEE ? inr(HANDLING_FEE) : "FREE"}\nGrand total: ${inr(orderCharges(total).grand)}`;
 
 /** Cart keys are "<id>" for the default pack or "<id>~<variant key>" for another pack size. */
 export const baseId = (key: string) => key.split("~")[0];
