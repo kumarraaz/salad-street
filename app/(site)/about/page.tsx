@@ -16,7 +16,7 @@ export default function AboutPage() {
       <PageHero title="About Salad Street" sub="The people and the promise behind our food." trail={[{ label: "About Us" }]} art="bowlV" />
       <FarmStory />
       <VisionMissionFull />
-      <Founders />
+      <Founders full />
       <Team />
       <section className="sec">
         <div className="wrap">

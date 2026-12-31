@@ -167,6 +167,12 @@ export default function OrdersAdmin({ orders, waClicks, initial, rzp }: { orders
                         <span>{inr(o.deliveryFee)}</span>
                       </li>
                     ) : null}
+                    {o.handlingFee ? (
+                      <li>
+                        <span>Handling charge</span>
+                        <span>{inr(o.handlingFee)}</span>
+                      </li>
+                    ) : null}
                     <li className="t">
                       <span>Total</span>
                       <span>{inr(o.total)}</span>

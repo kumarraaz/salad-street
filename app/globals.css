@@ -1575,8 +1575,23 @@ section.bg-s{background:var(--bg-sage)}
 /* Long button labels (e.g. "Still have a question? Contact us") wrap instead of being cut off on narrow phones */
 .cta-row .btn{max-width:100%}
 @media (max-width:480px){.cta-row .btn{white-space:normal;text-align:center;height:auto;min-height:48px;padding-block:10px;line-height:1.3}}
-/* Fixed delivery charge + grand total (cart footer and checkout summary) */
-.drawer-ft .total.fee{font-size:14px;font-weight:500;color:var(--muted,#5b6b58);margin-top:-2px}
-.drawer-ft .total.grand{font-size:17px;padding-top:6px;border-top:1px dashed #DCE3D2}
-.co-sum .co-fee{color:var(--muted,#5b6b58)}
-.co-sum .co-grand{font-weight:700;font-size:14px;padding-top:6px;border-top:1px dashed #DCE3D2}
+/* Bill details (cart and checkout footer): items + delivery + handling = grand total */
+.bill{background:#fff;border:1px solid #E6EADF;border-radius:14px;padding:10px 14px 8px;display:grid;gap:5px}
+.bill h3{margin:0 0 2px;font:700 15px/1.2 var(--font-poppins,inherit);color:var(--ink,#1f2a1d)}
+.bill-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;color:#3d4a3a}
+.bill-row>span:first-child{display:inline-flex;align-items:center;gap:8px}
+.bill-row .ico{color:var(--g6,#3E7A23);flex:none}
+.bill-row>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bill-free{color:var(--g6,#3E7A23);font-weight:700;font-size:12.5px;letter-spacing:.03em}
+.bill-grand{margin-top:3px;padding-top:7px;border-top:1px dashed #DCE3D2;font-size:16px;font-weight:700;color:var(--ink,#1f2a1d)}
+
+/* Founder's message */
+.founder-body h3{font-size:clamp(24px,2.3vw,32px)}
+.founder-by{font-size:13.5px!important;color:#5b6456!important;margin:-4px 0 12px}
+.founder-by b{color:var(--g9)}
+.founder-closing{font-style:italic;color:var(--g9)!important;font-weight:600}
+.founder-body>p.founder-tagline{margin:10px 0 0;font-family:var(--script);font-size:22px;font-weight:700;color:var(--g6);line-height:1.2}
+.founder-card.open .founder-more p:last-child{padding-bottom:2px}
+.founder-grid.one{grid-template-columns:minmax(0,880px)}
+.founder-card{align-items:start}
+.founder-photo{position:sticky;top:96px}

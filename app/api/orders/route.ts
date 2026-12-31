@@ -1,6 +1,6 @@
 import { clientIp, rateLimit, sameOrigin } from "@/lib/auth";
 import { bad, json, phoneOk, str } from "@/lib/api";
-import { DELIVERY_FEE, cartProduct, inStock } from "@/lib/data";
+import { cartProduct, inStock, orderCharges } from "@/lib/data";
 import { checkPin, deliveryNote, minOrderFor } from "@/lib/delivery";
 import { getDressings, getProducts, newId, writeStore, type OnlinePay, type OrderLine } from "@/lib/store";
 import { RazorpayError, createRazorpayOrder, razorpayEnabled, razorpayKeyId } from "@/lib/razorpay";
@@ -35,8 +35,11 @@ export async function POST(req: Request) {
   const minOrd = minOrderFor(pin); // ₹299 in Noida, Greater Noida, Ghaziabad; otherwise MIN_ORDER
   if (subtotal < minOrd) return bad(`Minimum order value for ${pin.area} is ₹${minOrd}. Add ₹${(minOrd - subtotal).toFixed(2)} more to place your order.`);
   delivery.charge = deliveryNote(pin);
-  const deliveryFee = DELIVERY_FEE; // fixed delivery charge, added to every order (minimum order is checked on items only)
-  const total = subtotal + deliveryFee;
+  // Fixed delivery charge + handling fee, added to every order (minimum order is checked on items only).
+  const bill = orderCharges(subtotal);
+  const deliveryFee = bill.delivery;
+  const handlingFee = bill.handling;
+  const total = bill.grand;
 
   const id = newId("SS");
   /* Online payment: create the Razorpay order on the server, for the server-computed total (never a browser amount). */
@@ -67,6 +70,7 @@ export async function POST(req: Request) {
       lines,
       subtotal,
       deliveryFee,
+      handlingFee,
       total,
       ...(pay ? { pay } : {}),
     };
